@@ -12,12 +12,15 @@ import ExceptionsView from './views/ExceptionsView.vue'
 import ReportsView from './views/ReportsView.vue'
 import UsersView from './views/UsersView.vue'
 import BagsView from './views/BagsView.vue'
+import CustomersView from './views/CustomersView.vue'
 import BookingsView from './views/BookingsView.vue'
 import ManifestsView from './views/ManifestsView.vue'
 import PaymentsView from './views/PaymentsView.vue'
+import ShipmentsView from './views/ShipmentsView.vue'
 import FacilitiesView from './views/FacilitiesView.vue'
 import CatalogView from './views/CatalogView.vue'
 import AirlinesView from './views/AirlinesView.vue'
+import FlightsView from './views/FlightsView.vue'
 import SupportView from './views/SupportView.vue'
 import AuditView from './views/AuditView.vue'
 
@@ -25,11 +28,13 @@ const titles = {
   home: 'Dashboard',
   workload: 'Workload & SLA',
   bags: 'Bags',
+  customers: 'Customers',
   bookings: 'Bookings',
   manifests: 'Manifests',
   exceptions: 'Exceptions',
   support: 'Support',
   payments: 'Payments',
+  shipments: 'Shipments',
   facilities: 'Facilities',
   catalog: 'Catalog',
   configuration: 'Configuration',
@@ -157,9 +162,11 @@ onBeforeUnmount(() => {
           <div class="nav-group-label">Corridor</div>
           <div class="nav-group">
             <button type="button" :class="{ on: session.page === 'bags' }" @click="go('bags')">Bags</button>
+            <button type="button" :class="{ on: session.page === 'customers' }" @click="go('customers')">Customers</button>
             <button type="button" :class="{ on: session.page === 'bookings' }" @click="go('bookings')">Bookings</button>
             <button type="button" :class="{ on: session.page === 'manifests' }" @click="go('manifests')">Manifests</button>
             <button type="button" :class="{ on: session.page === 'payments' }" @click="go('payments')">Payments</button>
+            <button type="button" :class="{ on: session.page === 'shipments' }" @click="go('shipments')">Shipments</button>
           </div>
         </div>
 
@@ -213,14 +220,19 @@ onBeforeUnmount(() => {
       <DashboardView v-if="session.page === 'home'" />
       <WorkloadView v-else-if="session.page === 'workload'" />
       <BagsView v-else-if="session.page === 'bags'" />
+      <CustomersView v-else-if="session.page === 'customers'" />
       <BookingsView v-else-if="session.page === 'bookings'" />
       <ManifestsView v-else-if="session.page === 'manifests'" />
       <ExceptionsView v-else-if="session.page === 'exceptions'" />
       <SupportView v-else-if="session.page === 'support'" />
       <PaymentsView v-else-if="session.page === 'payments'" />
+      <ShipmentsView v-else-if="session.page === 'shipments'" />
       <FacilitiesView v-else-if="session.page === 'facilities'" />
       <CatalogView v-else-if="session.page === 'catalog'" />
-      <AirlinesView v-else-if="session.page === 'configuration'" />
+      <template v-else-if="session.page === 'configuration'">
+        <AirlinesView />
+        <FlightsView />
+      </template>
       <ReportsView v-else-if="session.page === 'reports'" />
       <AuditView v-else-if="session.page === 'audits'" />
       <UsersView v-else-if="session.page === 'users'" />

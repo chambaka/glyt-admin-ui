@@ -142,6 +142,31 @@ export async function downloadFile(path, filename, failureMessage = 'Download fa
   await download(path, filename, failureMessage)
 }
 
+/** Multipart upload without forcing Content-Type: application/json. */
+export async function uploadForm(path, formData, options = {}) {
+  const response = await authFetch(path, {
+    method: options.method || 'POST',
+    body: formData,
+    headers: { Accept: 'application/json', ...(options.headers || {}) }
+  })
+  const text = await response.text()
+  let body = null
+  if (text) {
+    try {
+      body = JSON.parse(text)
+    } catch {
+      if (!response.ok) {
+        throw new Error(text.trim() || 'Upload failed')
+      }
+      throw new Error('Unexpected response from server.')
+    }
+  }
+  if (!response.ok) {
+    throw new Error(body?.error || text.trim() || 'Upload failed')
+  }
+  return body
+}
+
 export async function logout() {
   const refresh = session.refresh
   try {

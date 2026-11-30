@@ -37,7 +37,11 @@ async function signIn() {
       method: 'POST',
       body: JSON.stringify({ email: email.value.trim(), password: password.value })
     })
-    if (body.user.role !== 'ADMIN' && body.user.role !== 'READONLY') {
+    if (
+      body.user.role !== 'ADMIN'
+      && body.user.role !== 'READONLY'
+      && body.user.role !== 'FINANCE_OFFICER'
+    ) {
       await notify.warn('KIA and Zanzibar officers sign in on the phone app.', {
         title: 'Wrong console'
       })
