@@ -1,16 +1,9 @@
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { api } from '../api'
 import { confirmDialog, notify } from '../dialog'
 
 const rows = ref([])
-const busy = ref(false)
-const showRateDialog = ref(false)
-const ratePartner = ref(null)
-const rateForm = reactive({
-  wholesaleRateMinor: 7000,
-  currency: 'USD'
-})
 
 async function load() {
   try {
@@ -20,21 +13,10 @@ async function load() {
   }
 }
 
-function money(minor, currency) {
-  if (minor == null) return '—'
-  const amount = Number(minor) / 100
-  return `${currency || 'USD'} ${amount.toFixed(2)}`
-}
-
 async function approve(row) {
-  if (row.wholesaleRateMinor == null) {
-    openRate(row)
-    await notify.warn('Set a wholesale rate, then approve.')
-    return
-  }
   const ok = await confirmDialog({
     title: 'Approve partner',
-    message: `Approve ${row.legalName}? They can sign in to the partner portal.`,
+    message: `Approve ${row.legalName}? They can sign in to the partner portal and book at the Configuration wholesale rate.`,
     confirmLabel: 'Approve',
     tone: 'warn'
   })
@@ -65,50 +47,15 @@ async function disable(row) {
   }
 }
 
-function openRate(row) {
-  ratePartner.value = row
-  rateForm.wholesaleRateMinor = row.wholesaleRateMinor ?? 7000
-  rateForm.currency = row.currency || 'USD'
-  showRateDialog.value = true
-}
-
-function closeRate() {
-  showRateDialog.value = false
-  ratePartner.value = null
-}
-
-async function saveRate() {
-  if (!ratePartner.value) return
-  const minor = Number(rateForm.wholesaleRateMinor)
-  if (!Number.isFinite(minor) || minor <= 0) {
-    await notify.warn('Wholesale rate must be a positive amount in minor units (cents).')
-    return
-  }
-  busy.value = true
-  try {
-    await api(`/api/v1/partners/${ratePartner.value.id}/assign-rate`, {
-      method: 'POST',
-      body: JSON.stringify({
-        wholesaleRateMinor: Math.round(minor),
-        currency: rateForm.currency
-      })
-    })
-    closeRate()
-    await notify.success('Wholesale rate updated.')
-    await load()
-  } catch (err) {
-    await notify.error(err.message, { title: 'Could not set rate' })
-  } finally {
-    busy.value = false
-  }
-}
-
 onMounted(load)
 </script>
 
 <template>
   <div class="page-toolbar">
-    <p class="tagline">Wholesale partners and referral codes</p>
+    <p class="tagline">
+      Wholesale partners and referral codes. Partner booking fees use the wholesale rate under
+      <strong>Configuration → Pricing</strong>.
+    </p>
     <div class="toolbar-actions">
       <button
         class="ghost icon-btn"
@@ -133,14 +80,13 @@ onMounted(load)
           <th>Contact</th>
           <th>Email</th>
           <th>Referral</th>
-          <th>Wholesale</th>
           <th>Status</th>
           <th></th>
         </tr>
       </thead>
       <tbody>
         <tr v-if="!rows.length">
-          <td colspan="7" class="muted">No partners yet.</td>
+          <td colspan="6" class="muted">No partners yet.</td>
         </tr>
         <tr v-for="row in rows" :key="row.id">
           <td>
@@ -150,11 +96,9 @@ onMounted(load)
           <td>{{ row.contactPerson }}</td>
           <td>{{ row.email }}</td>
           <td><code>{{ row.referralCode }}</code></td>
-          <td>{{ money(row.wholesaleRateMinor, row.currency) }}</td>
           <td>{{ row.status }}</td>
           <td>
             <div class="row-actions">
-              <button class="ghost" type="button" @click="openRate(row)">Set rate</button>
               <button
                 v-if="row.status !== 'APPROVED'"
                 class="ghost"
@@ -172,40 +116,5 @@ onMounted(load)
         </tr>
       </tbody>
     </table>
-  </div>
-
-  <div
-    v-if="showRateDialog"
-    class="modal-backdrop"
-    role="presentation"
-    @click.self="closeRate"
-  >
-    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="partner-rate-title">
-      <div class="modal-head">
-        <h3 id="partner-rate-title">Wholesale rate</h3>
-        <button class="ghost icon-btn" type="button" title="Close" aria-label="Close" @click="closeRate">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
-      </div>
-      <form class="modal-body" @submit.prevent="saveRate">
-        <p class="muted">{{ ratePartner?.legalName }}</p>
-        <label>Rate (minor units / bag)</label>
-        <input v-model.number="rateForm.wholesaleRateMinor" type="number" min="1" step="1" required :disabled="busy" />
-        <p class="muted tiny">Example: 7000 = USD 70.00 per bag</p>
-        <label>Currency</label>
-        <select v-model="rateForm.currency" :disabled="busy">
-          <option>USD</option>
-          <option>TZS</option>
-          <option>EUR</option>
-        </select>
-        <div class="modal-actions">
-          <button class="ghost" type="button" :disabled="busy" @click="closeRate">Cancel</button>
-          <button type="submit" :disabled="busy">Save rate</button>
-        </div>
-      </form>
-    </div>
   </div>
 </template>

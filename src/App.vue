@@ -21,6 +21,7 @@ import ShipmentsView from './views/ShipmentsView.vue'
 import FacilitiesView from './views/FacilitiesView.vue'
 import AirlinesView from './views/AirlinesView.vue'
 import FlightsView from './views/FlightsView.vue'
+import PricingConfigView from './views/PricingConfigView.vue'
 import SupportView from './views/SupportView.vue'
 import CxView from './views/CxView.vue'
 import AuditView from './views/AuditView.vue'
@@ -246,6 +247,7 @@ onBeforeUnmount(() => {
       <ShipmentsView v-else-if="session.page === 'shipments'" />
       <FacilitiesView v-else-if="session.page === 'facilities'" />
       <template v-else-if="session.page === 'configuration'">
+        <PricingConfigView />
         <AirlinesView />
         <FlightsView />
       </template>
