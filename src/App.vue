@@ -19,7 +19,6 @@ import ManifestsView from './views/ManifestsView.vue'
 import PaymentsView from './views/PaymentsView.vue'
 import ShipmentsView from './views/ShipmentsView.vue'
 import FacilitiesView from './views/FacilitiesView.vue'
-import CatalogView from './views/CatalogView.vue'
 import AirlinesView from './views/AirlinesView.vue'
 import FlightsView from './views/FlightsView.vue'
 import SupportView from './views/SupportView.vue'
@@ -39,7 +38,6 @@ const titles = {
   payments: 'Payments',
   shipments: 'Shipments',
   facilities: 'Facilities',
-  catalog: 'Catalog',
   configuration: 'Configuration',
   reports: 'Reports',
   audits: 'Audits',
@@ -187,7 +185,6 @@ onBeforeUnmount(() => {
           <div class="nav-group-label">Admin</div>
           <div class="nav-group">
             <button type="button" :class="{ on: session.page === 'facilities' }" @click="go('facilities')">Facilities</button>
-            <button type="button" :class="{ on: session.page === 'catalog' }" @click="go('catalog')">Catalog</button>
             <button type="button" :class="{ on: session.page === 'configuration' }" @click="go('configuration')">Configuration</button>
             <button type="button" :class="{ on: session.page === 'reports' }" @click="go('reports')">Reports</button>
             <button type="button" :class="{ on: session.page === 'audits' }" @click="go('audits')">Audits</button>
@@ -248,7 +245,6 @@ onBeforeUnmount(() => {
       <CxView v-else-if="session.page === 'cx'" />
       <ShipmentsView v-else-if="session.page === 'shipments'" />
       <FacilitiesView v-else-if="session.page === 'facilities'" />
-      <CatalogView v-else-if="session.page === 'catalog'" />
       <template v-else-if="session.page === 'configuration'">
         <AirlinesView />
         <FlightsView />
@@ -256,7 +252,7 @@ onBeforeUnmount(() => {
       <ReportsView v-else-if="session.page === 'reports'" />
       <AuditView v-else-if="session.page === 'audits'" />
       <UsersView v-else-if="session.page === 'users'" />
-    </main>
       <PartnersView v-else-if="session.page === 'partners'" />
+    </main>
   </div>
 </template>
