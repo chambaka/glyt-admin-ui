@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>GoLyt Admin UI User Guide</title>
+  <style>
+    :root {
+      --navy: #002050;
+      --navy-soft: #0a3366;
+      --cyan: #00a8e8;
+      --cyan-deep: #0090c8;
+      --cyan-soft: #e6f7fd;
+      --mist: #f5fafc;
+      --text: #243a52;
+      --muted: #5a7188;
+      --line: rgba(0, 32, 80, 0.12);
+      --ok: #1f7a4d;
+      --warn: #b86a12;
+      --err: #b42318;
+      --radius: 14px;
+      --font: "Manrope", "Segoe UI", sans-serif;
+    }
+
+    @page {
+      size: A4;
+      margin: 16mm 14mm 18mm;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 10.5pt;
+      line-height: 1.5;
+      background: #fff;
+    }
+
+    h1, h2, h3 {
+      color: var(--navy);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.4em;
+    }
+
+    h1 { font-size: 28pt; line-height: 1.1; }
+    h2 { font-size: 18pt; }
+    h3 { font-size: 12.5pt; margin-top: 0.8em; }
+
+    p { margin: 0 0 0.8em; }
+    ul, ol { margin: 0 0 1em; padding-left: 1.2em; }
+    li { margin-bottom: 0.35em; }
+    strong { color: var(--navy); }
+    code {
+      background: var(--cyan-soft);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.92em;
+    }
+
+    .muted { color: var(--muted); }
+    .kicker {
+      color: var(--cyan);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .cover {
+      height: 255mm;
+      page-break-after: always;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px;
+      border-radius: 18px;
+      background:
+        radial-gradient(900px 420px at 0% 0%, rgba(0, 168, 232, 0.28), transparent 55%),
+        linear-gradient(160deg, var(--navy) 0%, var(--navy-soft) 55%, #001536 100%);
+      color: #fff;
+    }
+    .cover .logo-plate {
+      display: inline-flex;
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px 14px;
+      width: fit-content;
+    }
+    .cover .logo-plate img { height: 48px; display: block; }
+    .cover .route {
+      margin-top: 18px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(230, 247, 253, 0.72);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .cover h1 {
+      color: #fff;
+      font-size: 34pt;
+      margin-top: 28px;
+      max-width: 14ch;
+    }
+    .cover .lede {
+      max-width: 34rem;
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 12.5pt;
+    }
+    .cover-parts {
+      list-style: none;
+      padding: 0;
+      margin: 22px 0 0;
+      max-width: 34rem;
+    }
+    .cover-parts li {
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.92rem;
+      margin: 0;
+    }
+    .cover-parts b { color: var(--cyan); margin-right: 8px; }
+    .cover-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      padding-top: 18px;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 0.92rem;
+    }
+
+    .toc {
+      page-break-after: always;
+      padding-top: 4px;
+    }
+    .page {
+      padding-top: 8px;
+      margin-bottom: 10px;
+    }
+    .page + .page {
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      margin-top: 6px;
+    }
+
+    .part-divider {
+      min-height: 52mm;
+      page-break-before: always;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 12mm 8mm;
+      margin: 0 0 12px;
+      border-radius: 18px;
+      background:
+        radial-gradient(700px 360px at 100% 0%, rgba(0, 168, 232, 0.22), transparent 60%),
+        linear-gradient(160deg, var(--navy) 0%, var(--navy-soft) 100%);
+      color: #fff;
+    }
+    .part-divider .letter {
+      font-size: 56pt;
+      font-weight: 800;
+      color: var(--cyan);
+      line-height: 1;
+    }
+    .part-divider h2 { color: #fff; font-size: 22pt; margin-top: 8px; }
+    .part-divider p { color: rgba(255, 255, 255, 0.82); max-width: 32rem; font-size: 11pt; margin-bottom: 0; }
+
+    .toc-card, .info-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, #fff, var(--mist));
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      break-inside: avoid;
+    }
+    .toc-card h3, .info-card h3 {
+      margin-top: 0;
+      color: var(--cyan-deep);
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+    }
+    .info-card h3.plain {
+      color: var(--navy);
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 12pt;
+    }
+    .toc-list { list-style: none; padding: 0; margin: 0; }
+    .toc-list li {
+      padding: 5px 0;
+      border-bottom: 1px solid var(--line);
+      margin: 0;
+    }
+    .toc-list li:last-child { border-bottom: none; }
+    .toc-list .num { color: var(--cyan-deep); font-weight: 700; display: inline-block; min-width: 2.2em; }
+
+    .shot {
+      margin: 12px auto 6px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 10px 28px rgba(0, 32, 80, 0.08);
+      break-inside: avoid;
+    }
+    .shot img { display: block; width: 100%; height: auto; }
+    .shot.narrow { width: 58%; }
+    .shot.medium { width: 72%; }
+    .shot.phone {
+      width: 34%;
+      max-width: 260px;
+      margin-left: auto;
+      margin-right: auto;
+      border-radius: 22px;
+    }
+    .caption {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin: 4px 0 10px;
+      text-align: center;
+    }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--cyan-soft);
+      color: var(--navy);
+      border: 1px solid rgba(0, 168, 232, 0.28);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .callout {
+      border-left: 4px solid var(--cyan);
+      background: var(--cyan-soft);
+      border-radius: 0 10px 10px 0;
+      padding: 10px 12px;
+      margin: 12px 0;
+      break-inside: avoid;
+    }
+    .callout.warn { border-left-color: var(--warn); background: rgba(184, 106, 18, 0.08); }
+    .callout.ok { border-left-color: var(--ok); background: rgba(31, 122, 77, 0.08); }
+    .callout.err { border-left-color: var(--err); background: rgba(180, 35, 24, 0.07); }
+
+    table.grid {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px;
+      font-size: 0.92em;
+      break-inside: avoid;
+    }
+    table.grid th, table.grid td {
+      border: 1px solid var(--line);
+      padding: 7px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.grid th { background: var(--navy); color: #fff; font-weight: 700; }
+    table.grid tr:nth-child(even) td { background: var(--mist); }
+
+    .flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; margin: 12px 0 16px; }
+    .flow .step {
+      flex: 1 1 18%;
+      min-width: 28mm;
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--cyan);
+      border-radius: 10px;
+      background: var(--mist);
+      padding: 8px 9px;
+      font-size: 0.86rem;
+      break-inside: avoid;
+    }
+    .flow .step b { display: block; color: var(--navy); margin-bottom: 2px; }
+    .flow .step .who { color: var(--cyan-deep); font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+
+    .steps-tight ol { margin-bottom: 0.6em; }
+    .steps-tight li { margin-bottom: 0.25em; }
+
+    .footer-note {
+      margin-top: 18px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .screen-desc {
+      border: 1px dashed rgba(0, 168, 232, 0.45);
+      border-radius: 12px;
+      background: var(--mist);
+      padding: 12px 14px;
+      margin: 12px 0;
+      break-inside: avoid;
+    }
+    .screen-desc strong { color: var(--navy); }
+
+    ul.checklist { list-style: none; padding-left: 0; }
+    ul.checklist li::before { content: "☐ "; color: var(--cyan-deep); font-weight: 700; }
+
+    @media print {
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <div>
+      <div class="logo-plate"><img src="logo.png" alt="GoLyt" /></div>
+      <div class="route">Ops console · glyt-admin-ui · ADMIN / FINANCE / CX / READONLY</div>
+      <h1>GoLyt Admin UI User Guide</h1>
+      <p class="lede">
+        Definitive web console guide: login and roles, every major menu, Finance day
+        (four docs + Payment Completed + Revenue queue), and CX desk (cases and hard limits).
+        Officers use the phone app — console login rejects them.
+      </p>
+      <ul class="cover-parts">
+        <li><b>01–08</b> Menus — login through Reports</li>
+        <li><b>09–11</b> Finance day — shipments, docs, Revenue queue</li>
+        <li><b>12–13</b> CX desk — search, cases, limits</li>
+        <li><b>14</b> Audits and Users</li>
+      </ul>
+    </div>
+    <div class="cover-meta">
+      <div><div>Surface</div><div>http://localhost:5180 (local)</div></div>
+      <div><div>Roles</div><div>ADMIN · FINANCE · CX · READONLY</div></div>
+    </div>
+  </section>
+
+  <section class="toc">
+    <div class="kicker">Start here</div>
+    <h2>Corridor oversight from the web console</h2>
+    <p>
+      The Admin UI (ops console) is the staff web surface for corridor oversight, Finance cargo clearance,
+      partner administration, CX desk, reports, and user management. Custody actions (receive, seal,
+      hotel POD) stay on the Flutter officer app.
+    </p>
+    <div class="toc-card">
+      <h3>Contents</h3>
+      <ul class="toc-list">
+        <li><span class="num">D1–D2</span> Who can login · Login / passwords</li>
+        <li><span class="num">D3–D6</span> Dashboard · Workload · Exceptions · Support</li>
+        <li><span class="num">D7–D9</span> Bags · Customers · Bookings</li>
+        <li><span class="num">D10–D12</span> Manifests · Payments · Shipments</li>
+        <li><span class="num">D13–D15</span> Facilities · Catalog · Configuration</li>
+        <li><span class="num">D16–D18</span> Partners · CX desk · Reports</li>
+        <li><span class="num">09–11</span> Finance day chapter</li>
+        <li><span class="num">12–13</span> CX desk chapter</li>
+        <li><span class="num">D19–D20</span> Audits · Users</li>
+      </ul>
+    </div>
+    <div class="callout err">
+      <code>KIA_OFFICER</code> / <code>ZNZ_OFFICER</code> accounts are <strong>rejected</strong> on the console with a
+      message to use the phone app. Console-only roles cannot use Flutter custody menus.
+    </div>
+  </section>
+
+<section class="part-divider">
+    <div class="letter">01</div>
+    <h2>Roles and login</h2>
+    <p>ADMIN, FINANCE, CX, READONLY — who can open the console and how passwords work.</p>
+  </section>
+
+  <section class="page">
+    <div class="kicker">Admin UI</div>
+    <h2>D1. Who can login</h2>
+    <table class="grid">
+      <tr><th>Role</th><th>Console access</th><th>Notes</th></tr>
+      <tr><td><code>ADMIN</code></td><td>Full</td><td>Users, Partners, refunds, catalog/facilities writes, amendment approve</td></tr>
+      <tr><td><code>FINANCE_OFFICER</code></td><td>Ops + Finance actions</td><td>Shipments docs, Payment Completed, Revenue queue; no Users/Partners CRUD</td></tr>
+      <tr><td><code>CX_OFFICER</code></td><td>Ops + CX desk</td><td>Cases/interactions; cannot mark paid, custody, refunds</td></tr>
+      <tr><td><code>READONLY</code></td><td>View</td><td>Board monitoring; no write on CX/Finance/Admin</td></tr>
+      <tr><td><code>KIA_OFFICER</code> / <code>ZNZ_OFFICER</code></td><td><strong>Rejected</strong></td><td>Message: use the phone app</td></tr>
+    </table>
+    <h3>Seeded console logins (UAT)</h3>
+    <table class="grid">
+      <tr><th>Email</th><th>Role</th></tr>
+      <tr><td><code>lead@golyt.co.tz</code></td><td>ADMIN</td></tr>
+      <tr><td><code>finance@golyt.co.tz</code></td><td>FINANCE_OFFICER</td></tr>
+      <tr><td><code>cx@golyt.co.tz</code></td><td>CX_OFFICER</td></tr>
+      <tr><td><code>board@golyt.co.tz</code></td><td>READONLY</td></tr>
+    </table>
+    <p class="muted">Demo password: <code>Golyt#2026</code>. Change before production.</p>
+  </section>
+
+  <section class="page">
+    <div class="kicker">Admin UI</div>
+    <h2>D2. Login, forgot password, change password</h2>
+    <div class="shot medium"><img src="screenshots/ops/guide-01-login.png" alt="Ops login" /></div>
+    <p class="caption">Figure D1 — Ops console login</p>
+    <ol>
+      <li>Open ops console (local: http://localhost:5180). Sign in with a console role email.</li>
+      <li><strong>Forgot password</strong>: request SMS code, enter code, set a new password
+        (≥10 chars, upper/lower/number/special <code>!@#$%^&amp;*</code>).</li>
+      <li><strong>Change password</strong>: forced when <code>mustChangePassword</code> is set (new users).
+        Demo seeds usually skip the force flag — still change before production.</li>
+    </ol>
+    <div class="shot narrow"><img src="screenshots/ops/guide-01b-forgot-sms.png" alt="Forgot password SMS" /></div>
+    <p class="caption">Figure D2 — Forgot password (SMS)</p>
+    <div class="shot narrow"><img src="screenshots/ops/guide-01c-change-password.png" alt="Change password" /></div>
+    <p class="caption">Figure D3 — Change password</p>
+  </section>
+
+  <section class="part-divider">
+    <div class="letter">02</div>
+    <h2>Dashboard and Workload</h2>
+    <p>Start every shift on Dashboard, then work the SLA queue.</p>
+  </section>
+
+  <section class="page">
+    <div class="kicker">Admin UI</div>
+    <h2>D3. Dashboard</h2>
+    <p>Snapshot KPIs and alerts for the corridor. Start every shift here, then move to Workload for the SLA queue.</p>
+    <div class="shot medium"><img src="screenshots/ops/guide-02-dashboard.png" alt="Dashboard" /></div>
+    <p class="caption">Figure D4 — Dashboard</p>
+
+    <h2>D4. Workload</h2>
+    <p>
+      Operational cards: open exceptions, overdue SLA, open support, pending payments, KIA in custody,
+      ZNZ in custody, ready for collection — plus the SLA queue list.
+    </p>
+    <div class="shot medium"><img src="screenshots/ops/guide-03-workload.png" alt="Workload" /></div>
+    <p class="caption">Figure D5 — Workload</p>
+    <table class="grid">
+      <tr><th>SLA priority</th><th>Target</th><th>Use when</th></tr>
+      <tr><td>CRITICAL</td><td>2 hours</td><td>Lost bag, safety, VIP escalation</td></tr>
+      <tr><td>HIGH</td><td>8 hours</td><td>Misroute, seal break, customer waiting</td></tr>
+      <tr><td>NORMAL</td><td>24 hours</td><td>Documentation, minor damage follow-up</td></tr>
+    </table>
+  </section>
+
+  <section class="part-divider">
+    <div class="letter">03</div>
+    <h2>Exceptions and Support</h2>
+    <p>Triage process failures and customer-raised tickets.</p>
+  </section>
+
+  <section class="page">
+    <div class="kicker">Admin UI</div>
+    <h2>D5. Exceptions</h2>
+    <p>Triage damaged, missing, mismatch, or process exceptions. Assign, prioritise, resolve with notes. Overdue rows highlight.</p>
+    <div class="shot medium"><img src="screenshots/ops/guide-04-exceptions.png" alt="Exceptions" /></div>
+    <p class="caption">Figure D6 — Exceptions</p>
+    <ol>
+      <li>Open Exceptions. Filter open / overdue.</li>
+      <li>Assign an owner and set priority (CRITICAL / HIGH / NORMAL).</li>
+      <li>Resolve with customer-safe notes; leave internal detail for audits.</li>
+      <li>Cross-check Workload SLA cards if the same issue is overdue.</li>
+    </ol>
+
+    <h2>D6. Support</h2>
+    <p>Customer-raised tickets from the website. Assign, respond with customer-readable notes, close when resolved. CX often coordinates via CX desk cases as well.</p>
+    <div class="shot medium"><img src="screenshots/ops/guide-05-support.png" alt="Support" /></div>
+    <p class="caption">Figure D7 — Support</p>
+  </section>
+
+  <section class="part-divider">
+    <div class="letter">04</div>
+    <h2>Bags, Customers, Bookings</h2>
+    <p>Corridor lists and intake amendment approval.</p>
+  </section>
+
+  <section class="page">
+    <div class="kicker">Admin UI</div>
+    <h2>D7. Bags</h2>
+    <p>Corridor-wide bag list with status filters. Use for lead oversight; officers still perform custody on the phone app.</p>
+    <div class="shot medium"><img src="screenshots/ops/guide-06-bags.png" alt="Bags" /></div>
+    <p class="caption">Figure D8 — Bags</p>
+
+    <h2>D8. Customers</h2>
+    <p>Customer master records linked to bookings. CX uses richer 360 search on the CX desk; Customers is the ops list view.</p>
+    <div class="screen-desc">
+      <strong>Screen:</strong> Searchable customer table (name, phone, email). Open a row to see linked bookings.
+      Prefer CX desk Search 360 when handling a live case with masking rules.
+    </div>
+  </section>
+
+  <section class="page">
+    <div class="kicker">Admin UI</div>
+    <h2>D9. Bookings (incl. intake amendment approve)</h2>
+    <div class="shot medium"><img src="screenshots/ops/guide-07-bookings.png" alt="Bookings" /></div>
+    <p class="caption">Figure D9 — Bookings</p>
+    <ol>
+      <li>Filter by status / channel. Open a booking for bag list and payment state.</li>
+      <li>When KIA intake is held for extra bags or overweight, Admin opens the booking and chooses
+        <strong>Approve intake amendment</strong>.</li>
+      <li>Only after approval can officers continue receive/seal for the amended quote.</li>
+      <li>Refunds (if any) are ADMIN-only from Payments — not from this screen’s amendment control.</li>
+    </ol>
+    <div class="callout warn">
+      Overweight threshold for intake hold: <strong>20 kg</strong> unless Admin approves an intake amendment.
+      Extra bags beyond the paid quote also hold until amendment.
+    </div>
+  </section>
+
+  <section class="part-divider">
+    <div class="letter">05</div>
+    <h2>Manifests, Payments, Shipments</h2>
+    <p>Flight oversight, customer revenue, and cargo document gate.</p>
+  </section>
+
+  <section class="page">
+    <div class="kicker">Admin UI</div>
+    <h2>D10. Manifests</h2>
+    <p>Lead view of manifests (draft → finalised → handed over). Officers create and confirm departure on the app; console is for oversight and PDF totals checks.</p>
+    <div class="shot medium"><img src="screenshots/ops/guide-08-manifests.png" alt="Manifests" /></div>
+    <p class="caption">Figure D10 — Manifests</p>
+
+    <h2>D11. Payments + Revenue queue</h2>
+    <div class="shot medium"><img src="screenshots/ops/guide-09-payments.png" alt="Payments" /></div>
+    <p class="caption">Figure D11 — Payments</p>
+    <ul>
+      <li><strong>All payments</strong> — PSP transactions for traveller/partner fees; export reconcile CSV.</li>
+      <li><strong>Revenue queue</strong> (ADMIN / FINANCE) — succeeded <em>customer</em> receipts by channel/partner. Not supplier cargo documents.</li>
+      <li><strong>Refunds</strong> — ADMIN only; audited.</li>
+    </ul>
+    <div class="screen-desc">
+      <strong>Revenue queue tab:</strong> Filter succeeded payments with booking channel and partner attribution.
+      Use for commercial reporting alongside Reports → Sales by channel.
+    </div>
+  </section>
+
+  <section class="page">
+    <div class="kicker">Admin UI</div>
+    <h2>D12. Shipments (four documents)</h2>
+    <div class="screen-desc">
+      <strong>Screen (map to Finance day):</strong> Shipments list with status filters
+      (<code>DRAFT</code>, <code>SUBMITTED</code>, <code>PAYMENT_COMPLETED</code>, <code>DISPATCHED</code>, <code>CANCELLED</code>).
+      Open a <code>SUBMITTED</code> shipment → upload <strong>Invoice</strong>, <strong>AWB</strong>,
+      <strong>GoLyt payment proof</strong>, <strong>cargo receipt (LPO)</strong> → enable
+      <strong>Mark Payment Completed</strong>.
+    </div>
+    <div class="callout warn">
+      Airline handover is blocked until the shipment is <strong>Payment Completed</strong>.
+      Customer PSP payment alone is not enough to fly the bags. Full Finance day playbook: <strong>chapters 09–11</strong> below.
+    </div>
+    <table class="grid">
+      <tr><th>Status</th><th>Owner next</th><th>Meaning</th></tr>
+      <tr><td><code>DRAFT</code></td><td>KIA</td><td>Still assembling sealed bags</td></tr>
+      <tr><td><code>SUBMITTED</code></td><td>Finance</td><td>Inbox — four docs + Mark Payment Completed</td></tr>
+      <tr><td><code>PAYMENT_COMPLETED</code></td><td>KIA</td><td>Gate open for manifest / handover</td></tr>
+      <tr><td><code>DISPATCHED</code></td><td>—</td><td>Handed to airline</td></tr>
+    </table>
+  </section>
+
+  <section class="part-divider">
+    <div class="letter">06</div>
+    <h2>Facilities, Catalog, Config</h2>
+    <p>Locations, prices, airlines and flights.</p>
+  </section>
+
+  <section class="page">
+    <div class="kicker">Admin UI</div>
+    <h2>D13. Facilities</h2>
+    <p>Locations and storage slots (ADMIN edits). ZNZ storage assign/release on the app uses these slots.</p>
+    <div class="shot medium"><img src="screenshots/ops/guide-10-facilities.png" alt="Facilities" /></div>
+    <p class="caption">Figure D12 — Facilities</p>
+
+    <h2>D14. Catalog</h2>
+    <p>Services and prices. Seeded retail: <strong>KIA–Zanzibar hotel transfer — USD 89.00 per bag</strong>. ADMIN maintains amounts; officers quote from this catalog at the desk.</p>
+    <div class="shot medium"><img src="screenshots/ops/guide-11-catalog.png" alt="Catalog" /></div>
+    <p class="caption">Figure D13 — Catalog</p>
+
+    <h2>D15. Configuration</h2>
+    <div class="screen-desc">
+      <strong>Screen:</strong> Airlines and Flights configuration used by manifests and departure confirmation.
+      ADMIN writes; other console roles typically read. Keep flight codes aligned with real KIA→ZNZ schedules used in pilot.
+    </div>
+  </section>
+
+  <section class="part-divider">
+    <div class="letter">07</div>
+    <h2>Partners, CX desk, Reports</h2>
+    <p>Wholesale partners, customer 360, and CSV exports.</p>
+  </section>
+
+  <section class="page">
+    <div class="kicker">Admin UI</div>
+    <h2>D16. Partners</h2>
+    <div class="screen-desc">
+      <strong>Screen (ADMIN only — no dedicated screenshot yet):</strong> Partners list with status
+      (<code>PENDING</code> / <code>APPROVED</code> / <code>DISABLED</code>), legal name, contact, wholesale rate, currency,
+      referral code, active flag. Approve registrants, set contracted rate (demo 7000 minor = USD 70.00), disable bad actors.
+      Partners then use website <code>#/partner</code>.
+    </div>
+    <ol>
+      <li>Open Partners (ADMIN).</li>
+      <li>Review <code>PENDING</code> registrations.</li>
+      <li>Set wholesale rate and currency; optional referral code.</li>
+      <li>Set status <strong>APPROVED</strong> (or DISABLED to cut off booking).</li>
+    </ol>
+
+    <h2>D17. CX desk</h2>
+    <div class="screen-desc">
+      <strong>Screen:</strong>
+      Customer 360 search with masked phone/email until Reveal; queues Mine / Unassigned / Overdue / Critical;
+      case lifecycle; interaction log (CALL / WHATSAPP / EMAIL / OTHER); amendment request create.
+      Visible to ADMIN, CX, READONLY (view). Full day playbook: <strong>chapters 12–13</strong> below.
+    </div>
+  </section>
+
+  <section class="page">
+    <div class="kicker">Admin UI</div>
+    <h2>D18. Reports</h2>
+    <p>CSV downloads: Movements, Manifests, Storage, Exceptions, Daily operations, Collections, and <strong>Sales by channel</strong>.</p>
+    <div class="shot medium"><img src="screenshots/ops/guide-12-reports.png" alt="Reports" /></div>
+    <p class="caption">Figure D14 — Reports</p>
+    <ul>
+      <li>Use <strong>Sales by channel</strong> with Payments → Revenue queue for commercial reconciliation.</li>
+      <li>Daily operations and Exceptions support shift hand-off and SLA review.</li>
+    </ul>
+  </section>
+
+  <section class="page">
+    <div class="kicker">Finance day</div>
+    <h2>Two different payments</h2>
+    <p>
+      Travellers and partners pay the <strong>GoLyt service fee</strong> through the PSP (Card via CRDB /
+      mobile money) so a booking becomes <code>OPEN</code>. That is <em>not</em> your job.
+    </p>
+    <p>
+      Finance owns the <strong>cargo / airline payment</strong> for each shipment of sealed bags.
+      Until you mark <strong>Payment Completed</strong>, KIA cannot hand bags to the airline.
+    </p>
+    <div class="two-col">
+      <div class="info-card">
+        <h3 class="plain">1. Traveller / partner PSP</h3>
+        <ul class="steps-tight">
+          <li>Moves booking <code>PENDING_PAYMENT</code> → <code>OPEN</code></li>
+          <li>Card via CRDB Lipa Hapa preferred</li>
+          <li>Visible in Payments / Revenue queue</li>
+          <li><strong>Not</strong> on public five-event Track</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h3 class="plain">2. Finance cargo Payment Completed</h3>
+        <ul class="steps-tight">
+          <li>Shipment <code>SUBMITTED</code> → <code>PAYMENT_COMPLETED</code></li>
+          <li>Requires four uploads</li>
+          <li>ADMIN / FINANCE only</li>
+          <li>Unlocks airline dispatch / handover</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout">
+      Keep two mental ledgers: <em>customer revenue</em> (PSP / Revenue queue) vs
+      <em>supplier cargo clearance</em> (Shipments docs). Mixing them causes wrong escalations to CX.
+    </div>
+  
+  </section>
+
+<section class="part-divider">
+    <div class="letter">09</div>
+    <h2>Where Finance sits</h2>
+    <p>KIA submits. Finance unlocks. KIA dispatches. Public Track never shows Payment Completed.</p>
+  </section>
+
+  <section class="page">
+    <div class="kicker">Finance day</div>
+    <h2>Corridor position</h2>
+    <div class="flow">
+      <div class="step"><span class="who">1</span><b>KIA</b>Seal bags</div>
+      <div class="step"><span class="who">2</span><b>KIA</b>DRAFT shipment</div>
+      <div class="step"><span class="who">3</span><b>KIA</b>Submit</div>
+      <div class="step"><span class="who">4</span><b>Finance</b>Four docs</div>
+      <div class="step"><span class="who">5</span><b>Finance</b>Payment Completed</div>
+      <div class="step"><span class="who">6</span><b>KIA</b>Manifest / handover</div>
+    </div>
+    <div class="callout err">
+      <strong>Hard gate.</strong> Airline handover fails for any bag whose shipment is not
+      <code>PAYMENT_COMPLETED</code> (or already <code>DISPATCHED</code>).
+    </div>
+    <h3>Status cheat sheet</h3>
+    <table class="grid">
+      <tr><th>Status</th><th>Owner</th><th>What it means for Finance</th></tr>
+      <tr><td><code>DRAFT</code></td><td>KIA</td><td>Not in your queue yet</td></tr>
+      <tr><td><code>SUBMITTED</code></td><td>Finance</td><td><strong>Your inbox</strong> — upload docs, then Mark Payment Completed</td></tr>
+      <tr><td><code>PAYMENT_COMPLETED</code></td><td>KIA next</td><td>Gate open for manifest / handover</td></tr>
+      <tr><td><code>DISPATCHED</code></td><td>Closed</td><td>Bags handed to airline</td></tr>
+      <tr><td><code>CANCELLED</code></td><td>—</td><td>Do not process; confirm with KIA / Admin</td></tr>
+    </table>
+  </section>
+
+  <section class="part-divider">
+    <div class="letter">10</div>
+    <h2>Daily shipment workflow</h2>
+    <p>Filter SUBMITTED, review totals, upload four docs, mark paid.</p>
+  </section>
+
+  <section class="page">
+    <div class="kicker">Finance day</div>
+    <h2>E1. Morning: find SUBMITTED shipments</h2>
+    <ol>
+      <li>Sign in as <code>finance@golyt.co.tz</code> (or ADMIN) on the ops console.</li>
+      <li>Open <strong>Shipments</strong>. Filter status <code>SUBMITTED</code>
+        (KIA has already built a draft from sealed bags and submitted — Finance is emailed).</li>
+      <li>Open each shipment and confirm bag/weight totals match accompanying manifest expectations.</li>
+      <li>Refresh during the shift as new submissions arrive.</li>
+    </ol>
+
+    <h2>E2. Upload the four required documents</h2>
+    <table class="grid">
+      <tr><th>Document</th><th>System type</th><th>What it proves</th></tr>
+      <tr><td>Invoice</td><td><code>INVOICE</code></td><td>Airline/cargo invoice for the sector</td></tr>
+      <tr><td>AWB</td><td><code>AWB</code></td><td>Air waybill KIA → ZNZ</td></tr>
+      <tr><td>GoLyt proof</td><td><code>PAYMENT_PROOF</code></td><td>Bank/MM proof that GoLyt paid cargo</td></tr>
+      <tr><td>Cargo receipt</td><td><code>LPO</code></td><td>Local purchase order / cargo booking authority</td></tr>
+    </table>
+    <ol>
+      <li>Open the shipment detail. Check the <strong>Missing</strong> list for any of the four types.</li>
+      <li>For each type: choose type, pick PDF or image, Upload. Replacing a type overwrites the previous file.</li>
+      <li>All four must be present before the payment button enables.</li>
+    </ol>
+    <div class="callout warn">
+      <strong>Mark Payment Completed</strong> stays disabled until all four uploads are present.
+      Missing any one document blocks the button by design (UAT-08).
+    </div>
+  </section>
+
+  <section class="page">
+    <div class="kicker">Finance day</div>
+    <h2>E3. Mark Payment Completed</h2>
+    <ol>
+      <li>After all four files are attached, click <strong>Mark Payment Completed</strong>.</li>
+      <li>Status becomes <code>PAYMENT_COMPLETED</code>; KIA is notified that airline dispatch/handover may proceed.</li>
+      <li>This is <strong>not</strong> the traveller’s CRDB service fee — that already happened when the booking became <code>OPEN</code>.</li>
+      <li>You may still upload / replace documents while status is <code>PAYMENT_COMPLETED</code> (corrections).</li>
+      <li>You cannot mark Payment Completed again — status must already be <code>SUBMITTED</code>.</li>
+    </ol>
+    <div class="callout">
+      <strong>Totals can change.</strong> If KIA adjusts bags after submit, you may get a
+      <code>SHIPMENT_TOTALS_CHANGED</code> alert. Re-check that uploaded documents still match the new bag count and weight.
+    </div>
+    <div class="callout ok">
+      Public tracking does <strong>not</strong> show Payment Completed — that gate is internal for airline dispatch.
+    </div>
+  </section>
+
+  <section class="part-divider">
+    <div class="letter">11</div>
+    <h2>Revenue queue</h2>
+    <p>Customer and partner PSP receipts — separate from cargo docs.</p>
+  </section>
+
+  <section class="page">
+    <div class="kicker">Finance day</div>
+    <h2>E4. Revenue queue (customer receipts)</h2>
+    <ol>
+      <li>Open <strong>Payments → Revenue queue</strong> (ADMIN / FINANCE).</li>
+      <li>Review succeeded customer/partner PSP receipts by channel and partner attribution.</li>
+      <li>Export reconcile CSV as needed for accounting.</li>
+      <li>Cross-check commercial volume with <strong>Reports → Sales by channel</strong>.</li>
+    </ol>
+    <div class="screen-desc">
+      <strong>Revenue queue:</strong> Succeeded <em>customer</em> receipts only — not supplier cargo documents.
+      Use alongside All payments for PSP troubleshooting; refunds remain ADMIN-only.
+    </div>
+    <h3>Notifications you may see</h3>
+    <ul>
+      <li><code>SHIPMENT_SUBMITTED</code> — new work in the Finance inbox</li>
+      <li><code>SHIPMENT_TOTALS_CHANGED</code> — bag count or weight changed; re-check documents</li>
+      <li>KIA receives <code>SHIPMENT_PAYMENT_COMPLETED</code> when you open the gate</li>
+    </ul>
+  </section>
+
+  <section class="page">
+    <div class="kicker">Finance day</div>
+    <h2>E5. Printable checklist</h2>
+    <div class="two-col">
+      <div class="info-card">
+        <h3>Per SUBMITTED shipment</h3>
+        <ul class="checklist">
+          <li>Opened shipment detail</li>
+          <li>Bag count and weight make sense</li>
+          <li>LPO uploaded</li>
+          <li>AWB uploaded</li>
+          <li>INVOICE uploaded</li>
+          <li>PAYMENT_PROOF uploaded</li>
+          <li>Mark Payment Completed clicked</li>
+          <li>Status shows PAYMENT_COMPLETED</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h3>End of shift</h3>
+        <ul class="checklist">
+          <li>No SUBMITTED rows left unpaid without a reason</li>
+          <li>Totals-changed alerts reviewed</li>
+          <li>Revenue queue export if required</li>
+          <li>Hand-off note if any stuck</li>
+          <li>KIA aware of holds before last flight</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>E6. Roles and troubleshooting</h2>
+    <table class="grid">
+      <tr><th>Role</th><th>Create / submit</th><th>Docs / Payment Completed</th><th>Airline dispatch</th></tr>
+      <tr><td>KIA_OFFICER</td><td>Yes</td><td>No</td><td>Yes (after gate)</td></tr>
+      <tr><td>FINANCE_OFFICER</td><td>No</td><td>Yes</td><td>No</td></tr>
+      <tr><td>ADMIN</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>CX_OFFICER</td><td>No</td><td>No</td><td>No</td></tr>
+    </table>
+    <table class="grid">
+      <tr><th>Symptom</th><th>Likely cause</th><th>What to do</th></tr>
+      <tr><td>SUBMITTED list empty</td><td>KIA has not submitted</td><td>Ask KIA; check DRAFT filter</td></tr>
+      <tr><td>Cannot Mark Payment Completed</td><td>Doc missing</td><td>Read Missing list; upload each type</td></tr>
+      <tr><td>Upload rejected</td><td>Still DRAFT or DISPATCHED</td><td>Only SUBMITTED / PAYMENT_COMPLETED accept docs</td></tr>
+      <tr><td>KIA handover fails</td><td>Not Payment Completed</td><td>Finish docs + mark paid</td></tr>
+      <tr><td>Totals changed alert</td><td>Bags changed after submit</td><td>Re-verify AWB / invoice / proof</td></tr>
+    </table>
+    <div class="callout warn">
+      Escalate to Admin if a shipment is stuck, needs cancel, or documents must be removed after DISPATCHED.
+      Do not invent a second shipment to bypass Payment Completed.
+    </div>
+    <p class="footer-note">
+      GoLyt Finance Officer Guide · Finance day · BRD v2 ·
+      Source: docs/role-guides/golyt-finance-officer-guide.html
+    </p>
+  </section>
+
+  <section class="page">
+    <div class="kicker">CX desk</div>
+    <h2>What CX owns</h2>
+    <div class="two-col">
+      <div class="info-card">
+        <h3>You do</h3>
+        <ul>
+          <li>Customer 360 search (with masking)</li>
+          <li>Create and work cases</li>
+          <li>Log CALL / WHATSAPP / EMAIL / OTHER</li>
+          <li>Work Mine / Unassigned / Overdue / Critical</li>
+          <li>Create amendment requests (PENDING)</li>
+          <li>Coach travellers on Track / pay links</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h3>You do not</h3>
+        <ul>
+          <li>Mark booking paid</li>
+          <li>Mark shipment Payment Completed</li>
+          <li>Move bag custody</li>
+          <li>Approve refunds</li>
+          <li>Approve intake amendments</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout err">
+      CX <strong>cannot</strong>: mark booking paid, mark shipment Payment Completed, move bag custody,
+      approve refunds, or approve intake amendments. Attempts are rejected and audited (UAT-CX-06).
+    </div>
+  
+  </section>
+
+<section class="part-divider">
+    <div class="letter">12</div>
+    <h2>Search 360</h2>
+    <p>Find the customer, respect masking, confirm bag-level events.</p>
+  </section>
+
+  <section class="page">
+    <div class="kicker">CX desk</div>
+    <h2>F1. Search 360 and masking</h2>
+    <div class="screen-desc">
+      <strong>CX desk → Search:</strong> Query by name, phone, email, booking or bag code. Unverified search results
+      <strong>mask</strong> phone and email. Use <strong>Reveal full phone/email</strong> only when policy and identity checks allow.
+      Partner wholesale cost must not appear in traveller-facing privacy views (UAT-CX-01).
+    </div>
+    <ol>
+      <li>Sign in as <code>cx@golyt.co.tz</code> on the ops console.</li>
+      <li>Open <strong>CX desk</strong>.</li>
+      <li>Search by name, phone, email, booking code, or bag code.</li>
+      <li>Confirm identity before Reveal. Do not read full PII into shared spaces without need.</li>
+      <li>Confirm bag-level events are accurate when two bags are on different milestones.</li>
+      <li>Share the tracking link with the customer and log the contact as an interaction.</li>
+    </ol>
+    <div class="pill-row">
+      <span class="pill">Masked by default</span>
+      <span class="pill">Reveal on policy</span>
+      <span class="pill">No wholesale leak</span>
+    </div>
+    <div class="callout">
+      For pending payment questions: explain status to the traveller and route them to pay on the website
+      or KIA desk — do <strong>not</strong> flip status manually.
+    </div>
+  </section>
+
+  <section class="part-divider">
+    <div class="letter">13</div>
+    <h2>Cases and queues</h2>
+    <p>Own the conversation with a clear lifecycle and interaction log.</p>
+  </section>
+
+  <section class="page">
+    <div class="kicker">CX desk</div>
+    <h2>F2. Cases, interactions, queues</h2>
+    <ol>
+      <li>Create a case from the 360 view when the issue needs ownership.</li>
+      <li>Assign (or take from <strong>Unassigned</strong>).</li>
+      <li>Work queues: <strong>Mine</strong>, <strong>Unassigned</strong>, <strong>Overdue</strong>, <strong>Critical</strong>.</li>
+      <li>Log interactions: <code>CALL</code>, <code>WHATSAPP</code>, <code>EMAIL</code>, <code>OTHER</code>.</li>
+      <li>Move case <code>OPEN</code> → <code>ASSIGNED</code> → <code>IN_PROGRESS</code> → <code>RESOLVED</code> / <code>CLOSED</code>.</li>
+      <li>Reopen with notes when needed (audited).</li>
+    </ol>
+    <table class="grid">
+      <tr><th>Queue</th><th>Use when</th></tr>
+      <tr><td>Mine</td><td>Cases assigned to you — primary daily list</td></tr>
+      <tr><td>Unassigned</td><td>New intake; take ownership promptly</td></tr>
+      <tr><td>Overdue</td><td>SLA breached — prioritise with Ops Workload</td></tr>
+      <tr><td>Critical</td><td>Lost bag, safety, VIP — escalate visibly</td></tr>
+    </table>
+    <h3>Website Support tickets</h3>
+    <p>
+      Travellers can open support tickets from Account. Those appear under Ops → Support.
+      Link or mirror them into a CX desk case when the issue needs full 360 ownership.
+    </p>
+  </section>
+
+  <section class="page">
+    <div class="kicker">CX desk</div>
+    <h2>F3. Amendment requests</h2>
+    <ul>
+      <li>CX can <strong>create</strong> amendment requests (e.g. hotel change after dispatch) with status <code>PENDING</code>.</li>
+      <li>Decision rights sit with ADMIN / ZNZ / FINANCE as configured — CX does not decide alone.</li>
+      <li>Document the requested change clearly (old hotel → new hotel, date, traveller contact).</li>
+      <li>Follow up with the customer only after a decision is recorded.</li>
+    </ul>
+    <div class="callout warn">
+      Intake amendments for extra bags / overweight are approved by <strong>Admin on Bookings</strong>,
+      not by CX. Guide the traveller / KIA to escalate correctly.
+    </div>
+
+    <h2>F4. Coaching travellers on Track</h2>
+    <table class="grid">
+      <tr><th>Customer says</th><th>CX response</th></tr>
+      <tr><td>“My bag has not departed”</td><td>Handover ≠ Departed. Confirm whether flight departure was confirmed; do not invent status.</td></tr>
+      <tr><td>“I paid but still unpaid”</td><td>Refresh Account; retry Pay; do not mark paid yourself.</td></tr>
+      <tr><td>“Partner booked me — desk wants money”</td><td>If booking is OPEN / PARTNER, officers must not collect again — escalate to KIA lead.</td></tr>
+      <tr><td>“Where is my bag now?”</td><td>Share Track link; read bag-level events from 360; log interaction.</td></tr>
+    </table>
+  </section>
+
+  <section class="part-divider">
+    <div class="letter">14</div>
+    <h2>Limits and checklist</h2>
+    <p>Memorise hard denials; close the shift cleanly.</p>
+  </section>
+
+  <section class="page">
+    <div class="kicker">CX desk</div>
+    <h2>F5. Hard limits (memorise)</h2>
+    <div class="callout err">
+      CX <strong>cannot</strong>: mark booking paid, mark shipment Payment Completed, move bag custody,
+      approve refunds, or approve intake amendments. Attempts are rejected and audited (UAT-CX-06).
+    </div>
+    <table class="grid">
+      <tr><th>Need</th><th>Escalate to</th></tr>
+      <tr><td>Flip unpaid → paid</td><td>Traveller Pay / KIA desk PSP — never CX</td></tr>
+      <tr><td>Cargo Payment Completed</td><td>FINANCE_OFFICER</td></tr>
+      <tr><td>Intake amendment approve</td><td>ADMIN → Bookings</td></tr>
+      <tr><td>Refund</td><td>ADMIN → Payments</td></tr>
+      <tr><td>Custody move / seal / POD</td><td>KIA or ZNZ officer app</td></tr>
+    </table>
+
+    <h2>F6. Shift checklist</h2>
+    <div class="two-col">
+      <div class="info-card">
+        <h3>Start of shift</h3>
+        <ul class="checklist">
+          <li>Sign in CX desk</li>
+          <li>Clear Critical / Overdue</li>
+          <li>Take Unassigned ownership</li>
+          <li>Check Support tickets</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h3>End of shift</h3>
+        <ul class="checklist">
+          <li>Interactions logged on open cases</li>
+          <li>Pending amendments noted</li>
+          <li>Hand-off for Critical cases</li>
+          <li>No Reveal without case need</li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-note">
+      GoLyt CX Officer Guide · CX desk · BRD v2 ·
+      Source: docs/role-guides/golyt-cx-officer-guide.html
+    </p>
+  </section>
+
+<section class="part-divider">
+    <div class="letter">14</div>
+    <h2>Audits and Users</h2>
+    <p>Compliance trail and ADMIN user management.</p>
+  </section>
+
+  <section class="page">
+    <div class="kicker">Admin UI</div>
+    <h2>D19. Audits</h2>
+    <p>Immutable audit trail for compliance. Export when required. Role isolation is verified in UAT (CX cannot perform custody/payment writes).</p>
+    <div class="shot medium"><img src="screenshots/ops/guide-13-audits.png" alt="Audits" /></div>
+    <p class="caption">Figure D15 — Audits</p>
+
+    <h2>D20. Users</h2>
+    <p>ADMIN-only user management: create staff, set role, location (KIA/ZNZ for officers), reset via SMS where configured.</p>
+    <div class="shot medium"><img src="screenshots/ops/guide-14-users.png" alt="Users" /></div>
+    <p class="caption">Figure D16 — Users</p>
+    <div class="shot narrow"><img src="screenshots/ops/guide-15-users-add-dialog.png" alt="Add user" /></div>
+    <p class="caption">Figure D17 — Add user dialog</p>
+    <div class="callout">
+      New users should receive a temporary password or SMS reset and be forced to change password on first login in production.
+    </div>
+    <p class="footer-note">
+      GoLyt Ops Console Guide · Admin UI · BRD v2 ·
+      Source: docs/role-guides/golyt-ops-console-guide.html
+    </p>
+  </section>
+</body>
+</html>

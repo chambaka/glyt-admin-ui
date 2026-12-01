@@ -383,6 +383,7 @@ onMounted(load)
         <select v-model="form.role" :disabled="busy">
           <option>KIA_OFFICER</option>
           <option>FINANCE_OFFICER</option>
+          <option>CX_OFFICER</option>
           <option>ZNZ_OFFICER</option>
           <option>ADMIN</option>
           <option>READONLY</option>

@@ -16,7 +16,8 @@ const reports = [
   { kind: 'storage', label: 'Storage', detail: 'Storage occupancy and slot usage' },
   { kind: 'exceptions', label: 'Exceptions', detail: 'Open and resolved exception records' },
   { kind: 'daily', label: 'Daily operations', detail: 'Day-by-day ops summary' },
-  { kind: 'collections', label: 'Collections', detail: 'Payment and collection totals' }
+  { kind: 'collections', label: 'Collections', detail: 'Payment and collection totals' },
+  { kind: 'sales', label: 'Sales by channel', detail: 'Bookings / paid conversion by channel, source, and partner' }
 ]
 
 async function loadAirlines() {

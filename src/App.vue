@@ -11,6 +11,7 @@ import WorkloadView from './views/WorkloadView.vue'
 import ExceptionsView from './views/ExceptionsView.vue'
 import ReportsView from './views/ReportsView.vue'
 import UsersView from './views/UsersView.vue'
+import PartnersView from './views/PartnersView.vue'
 import BagsView from './views/BagsView.vue'
 import CustomersView from './views/CustomersView.vue'
 import BookingsView from './views/BookingsView.vue'
@@ -22,6 +23,7 @@ import CatalogView from './views/CatalogView.vue'
 import AirlinesView from './views/AirlinesView.vue'
 import FlightsView from './views/FlightsView.vue'
 import SupportView from './views/SupportView.vue'
+import CxView from './views/CxView.vue'
 import AuditView from './views/AuditView.vue'
 
 const titles = {
@@ -33,6 +35,7 @@ const titles = {
   manifests: 'Manifests',
   exceptions: 'Exceptions',
   support: 'Support',
+  cx: 'Customer experience',
   payments: 'Payments',
   shipments: 'Shipments',
   facilities: 'Facilities',
@@ -40,9 +43,13 @@ const titles = {
   configuration: 'Configuration',
   reports: 'Reports',
   audits: 'Audits',
-  users: 'Users'
+  users: 'Users',
+  partners: 'Partners'
 }
 
+const canSeeCx = computed(() =>
+  ['ADMIN', 'CX_OFFICER', 'READONLY'].includes(session.user?.role)
+)
 const navOpen = ref(false)
 const pageTitle = computed(() => titles[session.page] || 'Ops console')
 
@@ -156,6 +163,12 @@ onBeforeUnmount(() => {
             <button type="button" :class="{ on: session.page === 'exceptions' }" @click="go('exceptions')">Exceptions</button>
             <button type="button" :class="{ on: session.page === 'support' }" @click="go('support')">Support</button>
           </div>
+            <button
+              v-if="canSeeCx"
+              type="button"
+              :class="{ on: session.page === 'cx' }"
+              @click="go('cx')"
+            >CX desk</button>
         </div>
 
         <div>
@@ -185,6 +198,12 @@ onBeforeUnmount(() => {
               @click="go('users')"
             >Users</button>
           </div>
+            <button
+              v-if="session.user.role === 'ADMIN'"
+              type="button"
+              :class="{ on: session.page === 'partners' }"
+              @click="go('partners')"
+            >Partners</button>
         </div>
       </div>
 
@@ -226,6 +245,7 @@ onBeforeUnmount(() => {
       <ExceptionsView v-else-if="session.page === 'exceptions'" />
       <SupportView v-else-if="session.page === 'support'" />
       <PaymentsView v-else-if="session.page === 'payments'" />
+      <CxView v-else-if="session.page === 'cx'" />
       <ShipmentsView v-else-if="session.page === 'shipments'" />
       <FacilitiesView v-else-if="session.page === 'facilities'" />
       <CatalogView v-else-if="session.page === 'catalog'" />
@@ -237,5 +257,6 @@ onBeforeUnmount(() => {
       <AuditView v-else-if="session.page === 'audits'" />
       <UsersView v-else-if="session.page === 'users'" />
     </main>
+      <PartnersView v-else-if="session.page === 'partners'" />
   </div>
 </template>

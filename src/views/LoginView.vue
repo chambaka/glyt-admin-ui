@@ -41,6 +41,7 @@ async function signIn() {
       body.user.role !== 'ADMIN'
       && body.user.role !== 'READONLY'
       && body.user.role !== 'FINANCE_OFFICER'
+      && body.user.role !== 'CX_OFFICER'
     ) {
       await notify.warn('KIA and Zanzibar officers sign in on the phone app.', {
         title: 'Wrong console'

@@ -5,13 +5,22 @@ import { confirmDialog, notify } from '../dialog'
 import { session } from '../session'
 
 const rows = ref([])
+const revenue = ref([])
 const status = ref('')
 const refundReason = ref('')
+const tab = ref('all')
 
 async function load() {
   try {
     const query = status.value ? `?status=${encodeURIComponent(status.value)}` : ''
     rows.value = await api(`/api/v1/payments${query}`)
+    if (session.user?.role === 'ADMIN' || session.user?.role === 'FINANCE_OFFICER') {
+      try {
+        revenue.value = await api('/api/v1/payments/revenue-queue')
+      } catch {
+        revenue.value = []
+      }
+    }
   } catch (err) {
     await notify.error(err.message)
   }
@@ -73,8 +82,18 @@ onMounted(load)
 
 <template>
   <div class="page-toolbar">
-    <p class="tagline">Payment status, refunds, and reconcile export</p>
+    <p class="tagline">Customer revenue (CRDB), refunds, and reconcile export</p>
     <div class="toolbar-actions">
+      <button class="ghost" type="button" :class="{ on: tab === 'all' }" @click="tab = 'all'">All payments</button>
+      <button
+        v-if="session.user?.role === 'ADMIN' || session.user?.role === 'FINANCE_OFFICER'"
+        class="ghost"
+        type="button"
+        :class="{ on: tab === 'revenue' }"
+        @click="tab = 'revenue'"
+      >
+        Revenue queue
+      </button>
       <button
         class="ghost icon-btn"
         type="button"
@@ -91,7 +110,40 @@ onMounted(load)
     </div>
   </div>
 
-  <div class="card">
+  <div v-if="tab === 'revenue'" class="card">
+    <p class="tagline">Verified customer receipts by channel / partner (supplier cargo payments stay on Shipments).</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Payment</th>
+          <th>Booking</th>
+          <th>Channel</th>
+          <th>Partner</th>
+          <th>Provider</th>
+          <th>Amount</th>
+          <th>CRDB / ref</th>
+          <th>Paid</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="row in revenue" :key="row.paymentId">
+          <td>{{ row.paymentId }}</td>
+          <td>{{ row.bookingNumber || row.bookingId || '—' }}</td>
+          <td>{{ row.channel || '—' }}</td>
+          <td>{{ row.partnerId || '—' }}</td>
+          <td>{{ row.provider }}</td>
+          <td>{{ row.currency }} {{ (row.amountMinor / 100).toLocaleString() }}</td>
+          <td>{{ row.externalRef || '—' }}</td>
+          <td>{{ row.paidAt || '—' }}</td>
+        </tr>
+        <tr v-if="!revenue.length">
+          <td colspan="8" class="ok">No paid revenue rows yet.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div v-else class="card">
     <div class="filters">
       <label class="field">
         <span>Status</span>

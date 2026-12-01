@@ -53,6 +53,17 @@ function closeDialog() {
   selected.value = null
 }
 
+async function approveAmendment() {
+  if (!selected.value?.id) return
+  try {
+    selected.value = await api(`/api/v1/bookings/${selected.value.id}/approve-amendment`, { method: 'POST' })
+    await notify.success('Intake amendment approved.')
+    await load()
+  } catch (err) {
+    await notify.error(err.message, { title: 'Cannot approve amendment' })
+  }
+}
+
 function field(value) {
   return value || '—'
 }
@@ -207,12 +218,28 @@ onMounted(load)
             <span class="detail-label">Hotel</span>
             <strong>{{ field(selected.zanzibarHotel) }}</strong>
           </div>
+          <div>
+            <span class="detail-label">Channel</span>
+            <strong>{{ field(selected.channel) }}</strong>
+          </div>
+          <div>
+            <span class="detail-label">Amendment</span>
+            <strong>{{ selected.amendmentApproved ? 'Approved' : (selected.intakeHoldReason || 'Not required') }}</strong>
+          </div>
         </div>
 
         <label>Notes</label>
         <textarea :value="selected.notes || ''" rows="3" readonly placeholder="No notes" />
 
         <div class="modal-actions">
+          <button
+            v-if="!selected.amendmentApproved"
+            class="primary"
+            type="button"
+            @click="approveAmendment"
+          >
+            Approve intake amendment
+          </button>
           <button
             class="ghost icon-btn"
             type="button"
