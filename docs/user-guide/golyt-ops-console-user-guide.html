@@ -281,7 +281,7 @@
         <li><span><span class="num">08</span> Manifests</span></li>
         <li><span><span class="num">09</span> Payments</span></li>
         <li><span><span class="num">10</span> Facilities</span></li>
-        <li><span><span class="num">11</span> Catalog</span></li>
+        <li><span><span class="num">11</span> Configuration (Pricing)</span></li>
         <li><span><span class="num">12</span> Reports</span></li>
         <li><span><span class="num">13</span> Audits</span></li>
         <li><span><span class="num">14</span> Users</span></li>
@@ -450,16 +450,23 @@
 
   <section class="page">
     <div class="kicker">Admin</div>
-    <h2>11. Catalog</h2>
-    <div class="pill-row"><span class="pill">Services</span><span class="pill">Pricing</span></div>
-    <p>Catalog is the service and pricing board for sellable products (for example door-to-desk custody).</p>
+    <h2>11. Configuration (Pricing)</h2>
+    <div class="pill-row"><span class="pill">Retail</span><span class="pill">Wholesale</span><span class="pill">Per bag</span></div>
+    <p>
+      There is <strong>no service catalog</strong>. Corridor fees live under <strong>Configuration → Pricing</strong>
+      (same page as Airlines and Flights). Quotes are bag count × the configured rate.
+    </p>
     <ul>
-      <li>Review service code, name, price, unit, sort order, and active status.</li>
-      <li>ADMIN can create services, set price (amount in minor units + currency + unit), and enable/disable offerings.</li>
+      <li><strong>Retail</strong> — website Individual / Walk-in and KIA desk quotes (default USD 89.00 per bag).</li>
+      <li><strong>Wholesale</strong> — partner portal after Admin APPROVED (default USD 70.00 per bag).</li>
+      <li>ADMIN edits amounts in minor units + currency; other console roles typically read.</li>
     </ul>
-    <div class="callout warn">Amounts are stored in minor units (for example TZS 50,000.00 is entered as 5000000).</div>
-    <div class="shot"><img src="screenshots/guide-11-catalog.png" alt="Catalog" /></div>
-    <p class="caption">Figure 11 — Service catalog and pricing form.</p>
+    <div class="callout warn">Amounts are stored in minor units (for example USD 89.00 is entered as <code>8900</code>). Changes affect new quotes only.</div>
+    <div class="screen-desc">
+      <strong>Screen:</strong> Configuration → Pricing shows current retail/wholesale display amounts and an ADMIN edit form.
+      Recapture <code>guide-11-catalog.png</code> as Configuration Pricing when convenient; treat the figure as illustrative until then.
+    </div>
+    <p class="caption">Figure 11 — Configuration Pricing (retail + wholesale per bag).</p>
   </section>
 
   <section class="page">

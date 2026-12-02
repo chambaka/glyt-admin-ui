@@ -359,7 +359,7 @@
         <li><span class="num">D3–D6</span> Dashboard · Workload · Exceptions · Support</li>
         <li><span class="num">D7–D9</span> Bags · Customers · Bookings</li>
         <li><span class="num">D10–D12</span> Manifests · Payments · Shipments</li>
-        <li><span class="num">D13–D15</span> Facilities · Catalog · Configuration</li>
+        <li><span class="num">D13–D15</span> Facilities · Configuration (Pricing · Airlines · Flights)</li>
         <li><span class="num">D16–D18</span> Partners · CX desk · Reports</li>
         <li><span class="num">09–11</span> Finance day chapter</li>
         <li><span class="num">12–13</span> CX desk chapter</li>
@@ -383,7 +383,7 @@
     <h2>D1. Who can login</h2>
     <table class="grid">
       <tr><th>Role</th><th>Console access</th><th>Notes</th></tr>
-      <tr><td><code>ADMIN</code></td><td>Full</td><td>Users, Partners, refunds, catalog/facilities writes, amendment approve</td></tr>
+      <tr><td><code>ADMIN</code></td><td>Full</td><td>Users, Partners, refunds, Configuration pricing / facilities writes, amendment approve</td></tr>
       <tr><td><code>FINANCE_OFFICER</code></td><td>Ops + Finance actions</td><td>Shipments docs, Payment Completed, Revenue queue; no Users/Partners CRUD</td></tr>
       <tr><td><code>CX_OFFICER</code></td><td>Ops + CX desk</td><td>Cases/interactions; cannot mark paid, custody, refunds</td></tr>
       <tr><td><code>READONLY</code></td><td>View</td><td>Board monitoring; no write on CX/Finance/Admin</td></tr>
@@ -562,8 +562,8 @@
 
   <section class="part-divider">
     <div class="letter">06</div>
-    <h2>Facilities, Catalog, Config</h2>
-    <p>Locations, prices, airlines and flights.</p>
+    <h2>Facilities, Configuration</h2>
+    <p>Locations, corridor pricing, airlines and flights.</p>
   </section>
 
   <section class="page">
@@ -573,15 +573,16 @@
     <div class="shot medium"><img src="screenshots/ops/guide-10-facilities.png" alt="Facilities" /></div>
     <p class="caption">Figure D12 — Facilities</p>
 
-    <h2>D14. Catalog</h2>
-    <p>Services and prices. Seeded retail: <strong>KIA–Zanzibar hotel transfer — USD 89.00 per bag</strong>. ADMIN maintains amounts; officers quote from this catalog at the desk.</p>
-    <div class="shot medium"><img src="screenshots/ops/guide-11-catalog.png" alt="Catalog" /></div>
-    <p class="caption">Figure D13 — Catalog</p>
-
-    <h2>D15. Configuration</h2>
+    <h2>D14–D15. Configuration (Pricing · Airlines · Flights)</h2>
+    <p>Open <strong>Configuration</strong> in the left rail. There is <strong>no service catalog</strong> — quotes are bag count × configured rates.</p>
+    <ul>
+      <li><strong>Pricing</strong> — DB-backed retail and wholesale per bag (defaults <strong>USD 89.00</strong> / <strong>USD 70.00</strong>).
+        Website and walk-in use retail; partner portal uses wholesale. ADMIN edits minor units; other roles typically read.</li>
+      <li><strong>Airlines / Flights</strong> — used by manifests and departure confirmation. Keep codes aligned with real KIA→ZNZ schedules.</li>
+    </ul>
     <div class="screen-desc">
-      <strong>Screen:</strong> Airlines and Flights configuration used by manifests and departure confirmation.
-      ADMIN writes; other console roles typically read. Keep flight codes aligned with real KIA→ZNZ schedules used in pilot.
+      <strong>Screen:</strong> Configuration page shows Pricing form first, then Airlines and Flights panels.
+      Amounts are stored in minor units (e.g. <code>8900</code> = USD 89.00). Changes affect new quotes only.
     </div>
   </section>
 
@@ -596,14 +597,15 @@
     <h2>D16. Partners</h2>
     <div class="screen-desc">
       <strong>Screen (ADMIN only — no dedicated screenshot yet):</strong> Partners list with status
-      (<code>PENDING</code> / <code>APPROVED</code> / <code>DISABLED</code>), legal name, contact, wholesale rate, currency,
-      referral code, active flag. Approve registrants, set contracted rate (demo 7000 minor = USD 70.00), disable bad actors.
+      (<code>PENDING</code> / <code>APPROVED</code> / <code>DISABLED</code>), legal name, contact, email,
+      referral code. Approve or disable registrants. Wholesale booking fee is global under
+      <strong>Configuration → Pricing</strong> — not set per partner.
       Partners then use website <code>#/partner</code>.
     </div>
     <ol>
       <li>Open Partners (ADMIN).</li>
       <li>Review <code>PENDING</code> registrations.</li>
-      <li>Set wholesale rate and currency; optional referral code.</li>
+      <li>Confirm retail/wholesale under Configuration → Pricing if needed.</li>
       <li>Set status <strong>APPROVED</strong> (or DISABLED to cut off booking).</li>
     </ol>
 

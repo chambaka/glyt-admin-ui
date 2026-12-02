@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>GoLyt Catalog User Guide</title>
+  <title>GoLyt Pricing Configuration User Guide</title>
   <style>
     :root {
       --navy: #002050;
@@ -87,8 +87,8 @@
       font-size: 0.85rem;
       font-weight: 700;
     }
-    .cover h1 { color: #fff; font-size: 34pt; max-width: 14ch; margin-top: 18px; }
-    .cover .support { max-width: 38ch; color: rgba(255,255,255,0.82); font-size: 12.5pt; }
+    .cover h1 { color: #fff; font-size: 34pt; max-width: 16ch; margin-top: 18px; }
+    .cover .support { max-width: 42ch; color: rgba(255,255,255,0.82); font-size: 12.5pt; }
     .cover-meta {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -110,14 +110,6 @@
       font-size: 0.78rem;
       font-weight: 600;
     }
-    .shot {
-      margin: 12px 0 4px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      overflow: hidden;
-      background: var(--mist);
-    }
-    .shot img { width: 100%; display: block; }
     .caption { color: var(--muted); font-size: 0.85rem; margin: 0 0 14px; }
     .callout, .info-card {
       background: linear-gradient(180deg, #f7fbfe, var(--mist));
@@ -197,6 +189,15 @@
       color: var(--muted);
       font-size: 0.82rem;
     }
+    .screen-desc {
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      background: #fff;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
     @media print {
       .cover { min-height: 260mm; }
     }
@@ -208,137 +209,132 @@
       <div class="logo-plate">
         <img src="screenshots/logo.png" alt="GoLyt" />
       </div>
-      <div class="route">Kilimanjaro → Zanzibar · Services &amp; pricing</div>
+      <div class="route">Kilimanjaro → Zanzibar · Configuration → Pricing</div>
     </div>
     <div>
       <div class="kicker" style="color: var(--cyan);">Ops guide</div>
-      <h1>Catalog User Guide</h1>
+      <h1>Pricing configuration guide</h1>
       <p class="support">
-        How admins maintain sellable services and prices in the ops console —
-        including minor-unit amounts, units, and enable/disable for customer quotes.
+        How admins set corridor retail and partner wholesale fees in the ops console.
+        There is no service catalog — quotes are bag count × these rates.
       </p>
     </div>
     <div class="cover-meta">
       <div><strong style="color:#fff">Audience</strong><br />Ops console ADMIN users</div>
-      <div><strong style="color:#fff">Version</strong><br />November 2026</div>
+      <div><strong style="color:#fff">Version</strong><br />December 2026</div>
     </div>
   </section>
 
   <section class="toc">
     <div class="kicker">Contents</div>
     <h2>What’s in this guide</h2>
-    <p class="muted">Catalog is the service and pricing board for products sold on the corridor (for example door-to-desk custody).</p>
+    <p class="muted">
+      Pricing lives under <strong>Configuration</strong> (same page as Airlines and Flights).
+      Values are stored in the database — not YAML and not a per-partner contract field.
+    </p>
     <div class="toc-card">
       <ol class="toc-list">
-        <li><span><span class="num">01</span> What Catalog covers</span></li>
-        <li><span><span class="num">02</span> Reading the service list</span></li>
-        <li><span><span class="num">03</span> Create a service</span></li>
-        <li><span><span class="num">04</span> Set price &amp; enable/disable</span></li>
-        <li><span><span class="num">05</span> Roles, tips &amp; related menus</span></li>
+        <li><span><span class="num">01</span> What Pricing covers</span></li>
+        <li><span><span class="num">02</span> Open Configuration</span></li>
+        <li><span><span class="num">03</span> Edit retail &amp; wholesale</span></li>
+        <li><span><span class="num">04</span> Minor units reference</span></li>
+        <li><span><span class="num">05</span> Roles, Partners &amp; related menus</span></li>
       </ol>
     </div>
     <div class="info-card">
       <h3>Before you start</h3>
       <ul>
-        <li>Open the ops console and sign in as <strong>ADMIN</strong> for create / price / enable actions.</li>
-        <li>READONLY and officers can view the list but cannot change offerings.</li>
-        <li>Prices are stored in <strong>minor units</strong> (cents / cents-equivalent) — see the conversion table in section 4.</li>
+        <li>Open the ops console and sign in as <strong>ADMIN</strong> to edit amounts.</li>
+        <li>Other console roles can view Configuration; they cannot PATCH pricing.</li>
+        <li>Prices are stored in <strong>minor units</strong> (e.g. USD 89.00 → <code>8900</code>).</li>
       </ul>
     </div>
   </section>
 
   <section class="page">
     <div class="kicker">Concepts</div>
-    <h2>1. What Catalog covers</h2>
+    <h2>1. What Pricing covers</h2>
     <div class="pill-row">
-      <span class="pill">Services</span>
-      <span class="pill">Pricing</span>
-      <span class="pill">Quotes</span>
+      <span class="pill">Retail</span>
+      <span class="pill">Wholesale</span>
+      <span class="pill">Per bag</span>
+      <span class="pill">DB-backed</span>
     </div>
     <p>
-      The Catalog page (labelled <strong>Service catalog</strong>) lists sellable services and their active prices.
-      Customer quotes and bookings draw from active services only.
+      Corridor fees are two global amounts: <strong>retail</strong> and <strong>wholesale</strong>, both per bag.
+      There is no sellable-service catalog; website, walk-in desk, and partner portal multiply bag count by the right rate.
     </p>
     <div class="flow">
-      <div class="flow-step"><strong>Service</strong><span>Code + name</span></div>
-      <div class="flow-step"><strong>Price</strong><span>Minor units + currency</span></div>
-      <div class="flow-step"><strong>Unit</strong><span>Per bag / booking / flat</span></div>
-      <div class="flow-step"><strong>Active</strong><span>Shown in quotes</span></div>
+      <div class="flow-step"><strong>Retail</strong><span>Website / walk-in</span></div>
+      <div class="flow-step"><strong>Wholesale</strong><span>Partner portal</span></div>
+      <div class="flow-step"><strong>× bags</strong><span>Quote total</span></div>
+      <div class="flow-step"><strong>PSP pay</strong><span>→ OPEN</span></div>
     </div>
     <ul>
-      <li><strong>Code</strong> — short stable key (e.g. <code>DOOR_TO_DESK</code>, <code>OVERWEIGHT</code>).</li>
-      <li><strong>Name / description</strong> — what desks and customers see.</li>
-      <li><strong>Sort order</strong> — lower numbers appear first in lists.</li>
-      <li><strong>Unit</strong> — <code>PER_BAG</code>, <code>PER_BOOKING</code>, or <code>FLAT</code>.</li>
+      <li><strong>Retail</strong> — Individual and Walk-in channels; KIA desk bag-count quotes. Default demo: USD 89.00.</li>
+      <li><strong>Wholesale</strong> — Partner portal after Admin <code>APPROVED</code>. Default demo: USD 70.00.</li>
+      <li><strong>Currency</strong> — usually USD for the pilot corridor.</li>
+      <li><strong>Partners</strong> — approve/disable only; they do <em>not</em> carry a per-partner rate field.</li>
     </ul>
     <div class="callout">
-      Disable a service instead of deleting it when you need to retire an offering without losing history.
+      Changing price does not rewrite historical bookings or payments — it affects new quotes going forward.
     </div>
   </section>
 
   <section class="page">
     <div class="kicker">Ops console</div>
-    <h2>2. Reading the service list</h2>
+    <h2>2. Open Configuration</h2>
     <div class="pill-row">
-      <span class="pill">ADMIN write</span>
-      <span class="pill">Refresh</span>
-      <span class="pill">Active / Inactive</span>
+      <span class="pill">Left rail</span>
+      <span class="pill">Pricing panel</span>
+      <span class="pill">Airlines / Flights</span>
     </div>
     <p>
-      Open <strong>Catalog</strong> in the left rail. The table shows code, name (with description),
-      formatted price, unit, sort order, and status.
+      Open <strong>Configuration</strong> in the Admin group. The page shows <strong>Pricing</strong> first,
+      then Airlines and Flights panels used by manifests and departure confirmation.
     </p>
     <ul>
-      <li>Use <strong>Refresh</strong> to reload services from the API.</li>
-      <li>Price is shown as currency + major units (e.g. <code>TZS 50,000</code> from minor amount <code>5000000</code>).</li>
-      <li>ADMIN rows expose <strong>Disable / Enable</strong> and <strong>Set price</strong>.</li>
+      <li>Current retail and wholesale display as major-unit amounts (e.g. USD 89.00).</li>
+      <li>ADMIN sees editable minor-unit fields and a save action.</li>
+      <li>Use Partners separately to approve agencies — wholesale fee still comes from this page.</li>
     </ul>
-    <div class="shot"><img src="screenshots/guide-11-catalog.png" alt="Service catalog in ops console" /></div>
-    <p class="caption">Figure 1 — Service catalog list with pricing and new-service form.</p>
+    <div class="screen-desc">
+      <strong>Screen:</strong> Configuration → Pricing card with retail/wholesale summary and ADMIN form
+      (<code>retailAmountMinor</code>, <code>wholesaleAmountMinor</code>, currency). Recapture a screenshot as
+      <code>guide-11-catalog.png</code> replacement when convenient.
+    </div>
   </section>
 
   <section class="page">
-    <div class="kicker">Create</div>
-    <h2>3. Create a service</h2>
+    <div class="kicker">Edit</div>
+    <h2>3. Edit retail &amp; wholesale</h2>
     <div class="pill-row">
       <span class="pill">ADMIN only</span>
-      <span class="pill">New service form</span>
+      <span class="pill">PATCH /api/v1/config/pricing</span>
     </div>
-    <p>At the bottom of the Catalog page, ADMIN users see the <strong>New service</strong> form.</p>
     <ol>
-      <li>Enter a unique <strong>Code</strong> (use UPPER_SNAKE for consistency).</li>
-      <li>Enter display <strong>Name</strong> and optional <strong>Description</strong>.</li>
-      <li>Set <strong>Amount (minor units)</strong>, <strong>Currency</strong> (usually TZS), and <strong>Unit</strong>.</li>
-      <li>Set <strong>Sort order</strong> (e.g. 10, 20, 30) so primary products appear first.</li>
-      <li>Choose <strong>Create service</strong>. A success notice confirms the save.</li>
+      <li>Enter <strong>Retail amount (minor units)</strong> — e.g. <code>8900</code> for USD 89.00.</li>
+      <li>Enter <strong>Wholesale amount (minor units)</strong> — e.g. <code>7000</code> for USD 70.00.</li>
+      <li>Confirm <strong>Currency</strong> (pilot: USD).</li>
+      <li>Save. A success notice confirms the row was stored.</li>
     </ol>
     <div class="callout warn">
-      Amount is <strong>not</strong> entered as whole shillings. TZS 50,000.00 → <code>5000000</code> minor units
-      (multiply by 100).
+      Both amounts must be positive integers in minor units. Do not enter major units (89) when the form expects 8900.
     </div>
     <div class="info-card">
-      <h3>Typical pilot offerings</h3>
+      <h3>Who uses which rate</h3>
       <ul>
-        <li><code>DOOR_TO_DESK</code> — corridor custody KIA → ZNZ</li>
-        <li><code>OVERWEIGHT</code> — extra handling above threshold</li>
+        <li>Website Book (Individual / Walk-in) → retail</li>
+        <li>Public <code>?ref=</code> referral → still retail (attribution only)</li>
+        <li>Partner portal while logged in → wholesale</li>
+        <li>KIA desk walk-in booking → retail</li>
       </ul>
     </div>
   </section>
 
   <section class="page">
-    <div class="kicker">Price &amp; status</div>
-    <h2>4. Set price &amp; enable/disable</h2>
-    <div class="pill-row">
-      <span class="pill">Set price</span>
-      <span class="pill">Enable / Disable</span>
-      <span class="pill">Confirm dialogs</span>
-    </div>
-    <h3>Update price</h3>
-    <ol>
-      <li>Choose <strong>Set price</strong> on a service row.</li>
-      <li>The <strong>Update price</strong> form appears with amount (minor units), currency, and unit.</li>
-      <li>Save with <strong>Save price</strong>, or <strong>Cancel</strong> to discard.</li>
-    </ol>
+    <div class="kicker">Reference</div>
+    <h2>4. Minor units reference</h2>
     <table class="price-table">
       <thead>
         <tr>
@@ -347,54 +343,45 @@
         </tr>
       </thead>
       <tbody>
-        <tr><td>TZS 15,000.00</td><td><code>1500000</code></td></tr>
-        <tr><td>TZS 50,000.00</td><td><code>5000000</code></td></tr>
-        <tr><td>TZS 75,000.00</td><td><code>7500000</code></td></tr>
+        <tr><td>USD 70.00</td><td><code>7000</code></td></tr>
+        <tr><td>USD 89.00</td><td><code>8900</code></td></tr>
+        <tr><td>USD 100.00</td><td><code>10000</code></td></tr>
       </tbody>
     </table>
-    <h3>Enable / disable</h3>
-    <ul>
-      <li><strong>Disable</strong> — service stays in Catalog but is hidden from new quotes. Confirm in the danger dialog.</li>
-      <li><strong>Enable</strong> — brings the service back for selling. Confirm in the warning dialog.</li>
-      <li>Inactive services remain visible to ADMIN for audit and re-pricing.</li>
-    </ul>
-    <div class="callout">
-      Changing price does not rewrite historical bookings or payments — it affects new quotes going forward.
-    </div>
+    <p class="muted">For USD / TZS-style currencies multiply major units by 100.</p>
   </section>
 
   <section class="page">
     <div class="kicker">Reference</div>
-    <h2>5. Roles, tips &amp; related menus</h2>
+    <h2>5. Roles, Partners &amp; related menus</h2>
     <div class="two-col">
       <div>
         <h3>Who can do what</h3>
         <ul>
-          <li><strong>ADMIN</strong> — create services, set price, enable/disable.</li>
-          <li><strong>READONLY / officers</strong> — view the catalog list only.</li>
+          <li><strong>ADMIN</strong> — edit retail/wholesale; approve Partners.</li>
+          <li><strong>FINANCE / CX / READONLY</strong> — view Configuration; no pricing write.</li>
         </ul>
-        <h3>Field quick reference</h3>
+        <h3>Partners menu</h3>
         <ul>
-          <li>Units: PER_BAG · PER_BOOKING · FLAT</li>
-          <li>Currency default: TZS</li>
-          <li>Amount: integer minor units (×100 for TZS)</li>
-          <li>Sort: lower = earlier in lists</li>
+          <li>Approve or disable agencies.</li>
+          <li>Optional referral code for public attribution.</li>
+          <li>Do <strong>not</strong> expect a per-partner wholesale field — fee is global.</li>
         </ul>
       </div>
       <div class="info-card">
         <h3>Quick tips</h3>
         <ul>
-          <li>Keep door-to-desk as the primary sorted service.</li>
-          <li>Double-check minor units before Save price.</li>
-          <li>Disable seasonal add-ons instead of inventing one-off codes.</li>
+          <li>Keep wholesale below retail unless commercial policy says otherwise.</li>
+          <li>Double-check minor units before Save.</li>
           <li>Refresh after another admin changes prices.</li>
+          <li>UAT: partner@ login must quote wholesale from this page.</li>
         </ul>
         <h3>Related menus</h3>
-        <p class="muted">Bookings · Payments · Reports · Audits</p>
+        <p class="muted">Partners · Bookings · Payments · Reports (Sales by channel) · Audits</p>
       </div>
     </div>
     <div class="footer-note">
-      GoLyt — Go light. Explore more. · Catalog User Guide · Kilimanjaro → Zanzibar pilot · Confidential internal document
+      GoLyt — Go light. Explore more. · Pricing Configuration User Guide · Kilimanjaro → Zanzibar pilot · Confidential internal document
     </div>
   </section>
 </body>
