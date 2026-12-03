@@ -12,7 +12,7 @@ const forgotEmail = ref('')
 const resetCode = ref('')
 const resetPassword = ref('')
 const showForgot = ref(false)
-const forgotStep = ref('request') // request | reset
+const forgotStep = ref('request') // request | code | password
 const busy = ref(false)
 
 onMounted(async () => {
@@ -66,7 +66,7 @@ function openForgot() {
   }
 }
 
-async function sendResetSms() {
+async function sendResetEmail() {
   busy.value = true
   try {
     const body = await api('/api/v1/auth/forgot-password', {
@@ -76,16 +76,24 @@ async function sendResetSms() {
     const showToken = import.meta.env.DEV && body.resetToken
     await notify.success(
       showToken
-        ? `${body.message}\n\nLocal SMS code: ${body.resetToken}`
+        ? `${body.message}\n\nLocal email code: ${body.resetToken}`
         : body.message,
-      { title: 'SMS reset' }
+      { title: 'Email reset' }
     )
-    forgotStep.value = 'reset'
+    forgotStep.value = 'code'
   } catch (error) {
     await notify.error(error.message)
   } finally {
     busy.value = false
   }
+}
+
+function continueWithCode() {
+  if (!resetCode.value.trim()) {
+    notify.warn('Enter the email code to continue.', { title: 'Email code' })
+    return
+  }
+  forgotStep.value = 'password'
 }
 
 async function applyReset() {
@@ -149,15 +157,15 @@ async function applyReset() {
 
         <div v-if="showForgot" class="forgot-panel">
           <template v-if="forgotStep === 'request'">
-            <label>Email for SMS reset</label>
+            <label>Email for reset</label>
             <input v-model="forgotEmail" type="email" :placeholder="email" />
-            <p class="muted tiny">We send a short code by SMS to the phone on your account (same flow as Nexus).</p>
-            <button class="ghost" type="button" :disabled="busy" @click="sendResetSms">
-              {{ busy ? 'Sending…' : 'Send SMS code' }}
+            <p class="muted tiny">We send a short code to this email address.</p>
+            <button class="ghost" type="button" :disabled="busy" @click="sendResetEmail">
+              {{ busy ? 'Sending…' : 'Send email code' }}
             </button>
           </template>
-          <template v-else>
-            <label>SMS code</label>
+          <template v-else-if="forgotStep === 'code'">
+            <label>Email code</label>
             <input
               v-model="resetCode"
               type="text"
@@ -166,6 +174,13 @@ async function applyReset() {
               maxlength="8"
               placeholder="5-character code"
             />
+            <p class="muted tiny">Enter the code from your email, then set a new password.</p>
+            <div class="auth-actions">
+              <button type="button" @click="continueWithCode">Continue</button>
+              <button class="ghost" type="button" :disabled="busy" @click="sendResetEmail">Resend email</button>
+            </div>
+          </template>
+          <template v-else>
             <label>New password</label>
             <PasswordField v-model="resetPassword" autocomplete="new-password" />
             <ul class="pwd-rules" aria-label="Password requirements">
@@ -181,7 +196,7 @@ async function applyReset() {
               <button type="button" :disabled="busy || !resetEval.valid" @click="applyReset">
                 {{ busy ? 'Saving…' : 'Set new password' }}
               </button>
-              <button class="ghost" type="button" :disabled="busy" @click="sendResetSms">Resend SMS</button>
+              <button class="ghost" type="button" @click="forgotStep = 'code'">Back to email code</button>
             </div>
           </template>
         </div>

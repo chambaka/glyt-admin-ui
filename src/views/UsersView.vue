@@ -88,7 +88,7 @@ async function load() {
 
 async function saveUser() {
   if (!form.phone?.trim()) {
-    await notify.warn('A Tanzania phone number is required for SMS password delivery.', {
+    await notify.warn('A Tanzania phone number is required for the staff account.', {
       title: 'Phone required'
     })
     return
@@ -346,7 +346,7 @@ onMounted(load)
           :disabled="dialogMode === 'edit' || busy"
         />
         <p v-if="dialogMode === 'edit'" class="muted tiny">Email cannot change after create.</p>
-        <label>Phone (SMS)</label>
+        <label>Phone</label>
         <input
           v-model="form.phone"
           type="tel"
@@ -357,8 +357,8 @@ onMounted(load)
         />
         <p class="muted tiny">
           {{ dialogMode === 'create'
-            ? 'Welcome SMS with login details is sent to this number.'
-            : 'Used for SMS password resets.' }}
+            ? 'Welcome SMS with login details is sent to this number when SMS is configured.'
+            : 'Contact number on the staff profile. Password resets go by email.' }}
         </p>
         <label>{{ dialogMode === 'create' ? 'Password' : 'New password (optional)' }}</label>
         <div class="pwd-field-row">
