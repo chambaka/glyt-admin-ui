@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { api, downloadFile, uploadForm } from '../api'
 import { confirmDialog, notify } from '../dialog'
 import { session } from '../session'
@@ -8,14 +8,46 @@ const rows = ref([])
 const status = ref('SUBMITTED')
 const selected = ref(null)
 const busy = ref(false)
-const docType = ref('LPO')
+const docType = ref('INVOICE')
 const fileInput = ref(null)
+
+const documentTypes = [
+  { value: 'INVOICE', label: 'Invoice', required: true },
+  { value: 'AWB', label: 'AWB', required: true },
+  { value: 'PAYMENT_PROOF', label: 'GoLyt payment proof', required: true },
+  { value: 'AIRLINE_PAYMENT_RECEIPT', label: 'Airline payment receipt', required: true },
+  { value: 'LPO', label: 'LPO (optional)', required: false }
+]
+
+const settlement = reactive({
+  supplierAmountMinor: '',
+  supplierCurrency: '',
+  invoiceNumber: '',
+  awbNumber: '',
+  paymentReference: ''
+})
 
 const canWriteFinance = computed(
   () => session.user?.role === 'ADMIN' || session.user?.role === 'FINANCE_OFFICER'
 )
 
-const requiredTypes = ['LPO', 'AWB', 'INVOICE', 'PAYMENT_PROOF']
+const canEditSettlement = computed(
+  () =>
+    canWriteFinance.value &&
+    selected.value &&
+    (selected.value.status === 'SUBMITTED' || selected.value.status === 'PAYMENT_COMPLETED')
+)
+
+function syncSettlement(row) {
+  settlement.supplierAmountMinor =
+    row?.supplierAmountMinor == null ? '' : String(row.supplierAmountMinor)
+  settlement.supplierCurrency = row?.supplierCurrency || ''
+  settlement.invoiceNumber = row?.invoiceNumber || ''
+  settlement.awbNumber = row?.awbNumber || ''
+  settlement.paymentReference = row?.paymentReference || ''
+}
+
+watch(selected, (row) => syncSettlement(row), { immediate: true })
 
 async function load() {
   try {
@@ -43,6 +75,10 @@ function hasDoc(type) {
   return (selected.value?.documents || []).some((doc) => doc.documentType === type)
 }
 
+function labelFor(type) {
+  return documentTypes.find((entry) => entry.value === type)?.label || type
+}
+
 async function uploadSelected() {
   if (!selected.value || !fileInput.value?.files?.length) {
     await notify.warn('Choose a file to upload.')
@@ -56,7 +92,7 @@ async function uploadSelected() {
       `/api/v1/shipments/${selected.value.id}/documents?documentType=${encodeURIComponent(docType.value)}`,
       form
     )
-    await notify.success(`${docType.value} uploaded.`)
+    await notify.success(`${labelFor(docType.value)} uploaded.`)
     fileInput.value.value = ''
     selected.value = await api(`/api/v1/shipments/${selected.value.id}`)
     await load()
@@ -67,12 +103,36 @@ async function uploadSelected() {
   }
 }
 
+async function saveSettlement() {
+  if (!selected.value) return
+  busy.value = true
+  try {
+    const amountRaw = settlement.supplierAmountMinor.trim()
+    selected.value = await api(`/api/v1/shipments/${selected.value.id}/settlement`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        supplierAmountMinor: amountRaw === '' ? null : Number(amountRaw),
+        supplierCurrency: settlement.supplierCurrency.trim() || null,
+        invoiceNumber: settlement.invoiceNumber.trim() || null,
+        awbNumber: settlement.awbNumber.trim() || null,
+        paymentReference: settlement.paymentReference.trim() || null
+      })
+    })
+    await notify.success('Settlement details saved.')
+    await load()
+  } catch (err) {
+    await notify.error(err.message, { title: 'Could not save settlement' })
+  } finally {
+    busy.value = false
+  }
+}
+
 async function markPaid() {
   if (!selected.value) return
   const ok = await confirmDialog({
     title: 'Mark Payment Completed',
     message: `Unlock airline dispatch for ${selected.value.code}?`,
-    detail: 'All four cargo documents must already be uploaded.',
+    detail: 'Invoice, AWB, GoLyt payment proof, and airline payment receipt must already be uploaded.',
     confirmLabel: 'Payment Completed',
     tone: 'warn'
   })
@@ -186,6 +246,51 @@ onMounted(load)
     </p>
     <p v-else class="tagline">All required documents present. Payment gate {{ selected.paymentGateOpen ? 'open' : 'closed' }}.</p>
 
+    <h3 style="margin: 1rem 0 0.5rem; font-size: 1rem">Settlement</h3>
+    <div class="filters settlement-grid">
+      <label class="field">
+        <span>Supplier amount (minor)</span>
+        <input
+          v-model="settlement.supplierAmountMinor"
+          type="number"
+          min="0"
+          step="1"
+          :disabled="busy || !canEditSettlement"
+        />
+      </label>
+      <label class="field">
+        <span>Currency</span>
+        <input
+          v-model="settlement.supplierCurrency"
+          type="text"
+          maxlength="3"
+          placeholder="TZS"
+          :disabled="busy || !canEditSettlement"
+        />
+      </label>
+      <label class="field">
+        <span>Invoice number</span>
+        <input v-model="settlement.invoiceNumber" type="text" :disabled="busy || !canEditSettlement" />
+      </label>
+      <label class="field">
+        <span>AWB number</span>
+        <input v-model="settlement.awbNumber" type="text" :disabled="busy || !canEditSettlement" />
+      </label>
+      <label class="field field-wide">
+        <span>Payment reference</span>
+        <input v-model="settlement.paymentReference" type="text" :disabled="busy || !canEditSettlement" />
+      </label>
+      <button
+        v-if="canEditSettlement"
+        class="ghost"
+        type="button"
+        :disabled="busy"
+        @click="saveSettlement"
+      >
+        Save settlement
+      </button>
+    </div>
+
     <h3 style="margin: 1rem 0 0.5rem; font-size: 1rem">Bags</h3>
     <table>
       <thead>
@@ -213,7 +318,9 @@ onMounted(load)
       <label class="field">
         <span>Type</span>
         <select v-model="docType" :disabled="busy">
-          <option v-for="type in requiredTypes" :key="type">{{ type }}</option>
+          <option v-for="entry in documentTypes" :key="entry.value" :value="entry.value">
+            {{ entry.label }}
+          </option>
         </select>
       </label>
       <label class="field field-wide">
@@ -223,19 +330,19 @@ onMounted(load)
       <button class="ghost" type="button" :disabled="busy" @click="uploadSelected">Upload</button>
     </div>
     <ul class="doc-list">
-      <li v-for="type in requiredTypes" :key="type">
-        <strong>{{ type }}</strong>
-        <span v-if="hasDoc(type)">
-          {{ selected.documents.find((d) => d.documentType === type)?.originalFilename }}
+      <li v-for="entry in documentTypes" :key="entry.value">
+        <strong>{{ entry.label }}</strong>
+        <span v-if="hasDoc(entry.value)">
+          {{ selected.documents.find((d) => d.documentType === entry.value)?.originalFilename }}
           <button
             class="ghost"
             type="button"
-            @click="downloadDoc(selected.documents.find((d) => d.documentType === type))"
+            @click="downloadDoc(selected.documents.find((d) => d.documentType === entry.value))"
           >
             Download
           </button>
         </span>
-        <span v-else class="muted">Not uploaded</span>
+        <span v-else class="muted">{{ entry.required ? 'Not uploaded' : 'Optional — not uploaded' }}</span>
       </li>
     </ul>
   </div>
@@ -254,6 +361,9 @@ onMounted(load)
   gap: 0.75rem;
   align-items: center;
   flex-wrap: wrap;
+}
+.settlement-grid {
+  align-items: end;
 }
 .muted {
   opacity: 0.65;

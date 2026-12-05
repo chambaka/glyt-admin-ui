@@ -5,6 +5,12 @@ import { confirmDialog, notify } from '../dialog'
 
 const rows = ref([])
 
+function money(minor, currency = 'USD') {
+  if (minor == null || minor === '') return '—'
+  const amount = Number(minor) / 100
+  return `${currency} ${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+}
+
 async function load() {
   try {
     rows.value = await api('/api/v1/partners')
@@ -15,8 +21,8 @@ async function load() {
 
 async function approve(row) {
   const ok = await confirmDialog({
-    title: 'Approve partner',
-    message: `Approve ${row.legalName}? They can sign in to the partner portal and book at the Configuration wholesale rate.`,
+    title: 'Approve Business Partner',
+    message: `Approve ${row.legalName}? They can sign in to the partner portal and book at their assigned Business Partner rate (or the default from Configuration → Pricing).`,
     confirmLabel: 'Approve',
     tone: 'warn'
   })
@@ -27,6 +33,30 @@ async function approve(row) {
     await load()
   } catch (err) {
     await notify.error(err.message, { title: 'Could not approve' })
+  }
+}
+
+async function assignRate(row) {
+  const current = row.wholesaleRateMinor != null ? String(row.wholesaleRateMinor) : '7565'
+  const entered = window.prompt(
+    `Assign Business Partner rate for ${row.legalName} (minor units, e.g. 7565 = USD 75.65)`,
+    current
+  )
+  if (entered == null) return
+  const wholesaleRateMinor = Math.round(Number(entered))
+  if (!Number.isFinite(wholesaleRateMinor) || wholesaleRateMinor <= 0) {
+    await notify.warn('Enter a positive rate in minor units (e.g. 7565).')
+    return
+  }
+  try {
+    await api(`/api/v1/partners/${row.id}/assign-rate`, {
+      method: 'POST',
+      body: JSON.stringify({ wholesaleRateMinor, currency: 'USD' })
+    })
+    await notify.success(`Rate assigned for ${row.legalName}.`)
+    await load()
+  } catch (err) {
+    await notify.error(err.message, { title: 'Could not assign rate' })
   }
 }
 
@@ -53,8 +83,8 @@ onMounted(load)
 <template>
   <div class="page-toolbar">
     <p class="tagline">
-      Wholesale partners and referral codes. Partner booking fees use the wholesale rate under
-      <strong>Configuration → Pricing</strong>.
+      Business Partners and referral codes. Partner booking fees use each partner’s assigned rate
+      (see <strong>Assign rate</strong>) or the default under <strong>Configuration → Pricing</strong>.
     </p>
     <div class="toolbar-actions">
       <button
@@ -80,13 +110,14 @@ onMounted(load)
           <th>Contact</th>
           <th>Email</th>
           <th>Referral</th>
+          <th>Partner rate</th>
           <th>Status</th>
           <th></th>
         </tr>
       </thead>
       <tbody>
         <tr v-if="!rows.length">
-          <td colspan="6" class="muted">No partners yet.</td>
+          <td colspan="7" class="muted">No partners yet.</td>
         </tr>
         <tr v-for="row in rows" :key="row.id">
           <td>
@@ -96,6 +127,7 @@ onMounted(load)
           <td>{{ row.contactPerson }}</td>
           <td>{{ row.email }}</td>
           <td><code>{{ row.referralCode }}</code></td>
+          <td>{{ money(row.wholesaleRateMinor, row.currency || 'USD') }}</td>
           <td>{{ row.status }}</td>
           <td>
             <div class="row-actions">
@@ -105,6 +137,11 @@ onMounted(load)
                 type="button"
                 @click="approve(row)"
               >Approve</button>
+              <button
+                class="ghost"
+                type="button"
+                @click="assignRate(row)"
+              >Assign rate</button>
               <button
                 v-if="row.status !== 'DISABLED'"
                 class="ghost danger-icon"

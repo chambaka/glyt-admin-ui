@@ -8,7 +8,9 @@ const busy = ref(false)
 const loaded = ref(false)
 const form = reactive({
   retailAmountMinor: 8900,
-  wholesaleAmountMinor: 7000,
+  wholesaleAmountMinor: 7565,
+  walkInAmountMinor: 8900,
+  excessPerKgMinor: 400,
   currency: 'USD',
   unit: 'PER_BAG',
   productCode: 'KIA_ZNZ_HOTEL',
@@ -21,23 +23,31 @@ const isAdmin = () => session.user?.role === 'ADMIN'
 
 const retailDisplay = computed(() => money(form.retailAmountMinor, form.currency))
 const wholesaleDisplay = computed(() => money(form.wholesaleAmountMinor, form.currency))
+const walkInDisplay = computed(() => money(form.walkInAmountMinor, form.currency))
+const excessDisplay = computed(() => money(form.excessPerKgMinor, form.currency))
 
 function money(minor, currency) {
   const amount = Number(minor || 0) / 100
   return `${currency || 'USD'} ${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
+function applyRow(row) {
+  form.retailAmountMinor = row.retailAmountMinor
+  form.wholesaleAmountMinor = row.wholesaleAmountMinor
+  form.walkInAmountMinor = row.walkInAmountMinor ?? 8900
+  form.excessPerKgMinor = row.excessPerKgMinor ?? 400
+  form.currency = row.currency || 'USD'
+  form.unit = row.unit || 'PER_BAG'
+  form.productCode = row.productCode || ''
+  form.productName = row.productName || ''
+  form.productDescription = row.description || ''
+  form.updatedAt = row.updatedAt || null
+}
+
 async function load() {
   try {
     const row = await api('/api/v1/config/pricing')
-    form.retailAmountMinor = row.retailAmountMinor
-    form.wholesaleAmountMinor = row.wholesaleAmountMinor
-    form.currency = row.currency || 'USD'
-    form.unit = row.unit || 'PER_BAG'
-    form.productCode = row.productCode || ''
-    form.productName = row.productName || ''
-    form.productDescription = row.description || ''
-    form.updatedAt = row.updatedAt || null
+    applyRow(row)
     loaded.value = true
   } catch (err) {
     await notify.error(err.message)
@@ -51,8 +61,15 @@ async function save() {
   }
   const retail = Number(form.retailAmountMinor)
   const wholesale = Number(form.wholesaleAmountMinor)
-  if (!Number.isFinite(retail) || retail <= 0 || !Number.isFinite(wholesale) || wholesale <= 0) {
-    await notify.warn('Retail and wholesale amounts must be positive minor units (e.g. 8900 = 89.00).')
+  const walkIn = Number(form.walkInAmountMinor)
+  const excess = Number(form.excessPerKgMinor)
+  if (
+    !Number.isFinite(retail) || retail <= 0 ||
+    !Number.isFinite(wholesale) || wholesale <= 0 ||
+    !Number.isFinite(walkIn) || walkIn <= 0 ||
+    !Number.isFinite(excess) || excess <= 0
+  ) {
+    await notify.warn('All amounts must be positive minor units (e.g. 8900 = 89.00).')
     return
   }
   busy.value = true
@@ -62,6 +79,8 @@ async function save() {
       body: JSON.stringify({
         retailAmountMinor: Math.round(retail),
         wholesaleAmountMinor: Math.round(wholesale),
+        walkInAmountMinor: Math.round(walkIn),
+        excessPerKgMinor: Math.round(excess),
         currency: form.currency,
         unit: form.unit,
         productCode: form.productCode,
@@ -69,14 +88,7 @@ async function save() {
         productDescription: form.productDescription
       })
     })
-    form.retailAmountMinor = row.retailAmountMinor
-    form.wholesaleAmountMinor = row.wholesaleAmountMinor
-    form.currency = row.currency
-    form.unit = row.unit
-    form.productCode = row.productCode
-    form.productName = row.productName
-    form.productDescription = row.description || ''
-    form.updatedAt = row.updatedAt
+    applyRow(row)
     await notify.success('Pricing saved.')
   } catch (err) {
     await notify.error(err.message)
@@ -94,8 +106,8 @@ onMounted(load)
       <div>
         <h2>Pricing</h2>
         <p class="muted">
-          Corridor retail and partner wholesale fees (per bag). Stored in the database — not YAML.
-          Website and walk-in quotes use retail; partner portal uses wholesale.
+          Corridor retail, Business Partner, walk-in, and excess-per-kg fees.
+          Stored in the database — not YAML. Website quotes use retail; the partner portal uses the Business Partner rate; KIA desk uses walk-in; overweight is charged via excess.
         </p>
       </div>
       <button v-if="isAdmin()" type="button" class="primary" :disabled="busy || !loaded" @click="save">
@@ -110,9 +122,19 @@ onMounted(load)
         <p class="muted">{{ form.unit }}</p>
       </article>
       <article>
-        <h3>Wholesale</h3>
+        <h3>Business Partner</h3>
         <p class="price">{{ wholesaleDisplay }}</p>
         <p class="muted">{{ form.unit }}</p>
+      </article>
+      <article>
+        <h3>Walk-in</h3>
+        <p class="price">{{ walkInDisplay }}</p>
+        <p class="muted">{{ form.unit }}</p>
+      </article>
+      <article>
+        <h3>Excess / kg</h3>
+        <p class="price">{{ excessDisplay }}</p>
+        <p class="muted">over allowance</p>
       </article>
     </div>
 
@@ -123,9 +145,19 @@ onMounted(load)
         <span class="hint">USD 89.00 → enter 8900</span>
       </label>
       <label>
-        Wholesale amount (minor units)
+        Business Partner amount (minor units)
         <input v-model.number="form.wholesaleAmountMinor" type="number" min="1" step="1" :disabled="busy || !isAdmin()" required />
-        <span class="hint">USD 70.00 → enter 7000</span>
+        <span class="hint">USD 75.65 → enter 7565</span>
+      </label>
+      <label>
+        Walk-in amount (minor units)
+        <input v-model.number="form.walkInAmountMinor" type="number" min="1" step="1" :disabled="busy || !isAdmin()" required />
+        <span class="hint">USD 89.00 → enter 8900</span>
+      </label>
+      <label>
+        Excess per kg (minor units)
+        <input v-model.number="form.excessPerKgMinor" type="number" min="1" step="1" :disabled="busy || !isAdmin()" required />
+        <span class="hint">USD 4.00/kg → enter 400</span>
       </label>
       <label>
         Currency
@@ -175,7 +207,7 @@ onMounted(load)
 .tiny { font-size: 0.85rem; margin-top: 0.75rem; }
 .price-summary {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(4, 1fr);
   gap: 0.75rem;
   margin-bottom: 1rem;
 }
@@ -234,6 +266,9 @@ button.primary {
 button.primary:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+@media (max-width: 900px) {
+  .price-summary { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 720px) {
   .price-summary,
