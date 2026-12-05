@@ -215,8 +215,8 @@
       <div class="kicker" style="color: var(--cyan);">Ops guide</div>
       <h1>Pricing configuration guide</h1>
       <p class="support">
-        How admins set corridor retail and partner wholesale fees in the ops console.
-        There is no service catalog — quotes are bag count × these rates.
+        How admins set corridor retail, Business Partner, walk-in, and excess-per-kg fees in the ops console.
+        There is no service catalog — quotes use bag count × channel rate, plus optional excess above 20 kg.
       </p>
     </div>
     <div class="cover-meta">
@@ -230,13 +230,13 @@
     <h2>What’s in this guide</h2>
     <p class="muted">
       Pricing lives under <strong>Configuration</strong> (same page as Airlines and Flights).
-      Values are stored in the database — not YAML and not a per-partner contract field.
+      Values are stored in the database — not YAML. Admin may also assign a per-partner Business Partner rate on Partners.
     </p>
     <div class="toc-card">
       <ol class="toc-list">
         <li><span><span class="num">01</span> What Pricing covers</span></li>
         <li><span><span class="num">02</span> Open Configuration</span></li>
-        <li><span><span class="num">03</span> Edit retail &amp; wholesale</span></li>
+        <li><span><span class="num">03</span> Edit retail, partner, walk-in &amp; excess</span></li>
         <li><span><span class="num">04</span> Minor units reference</span></li>
         <li><span><span class="num">05</span> Roles, Partners &amp; related menus</span></li>
       </ol>
@@ -256,25 +256,28 @@
     <h2>1. What Pricing covers</h2>
     <div class="pill-row">
       <span class="pill">Retail</span>
-      <span class="pill">Wholesale</span>
-      <span class="pill">Per bag</span>
+      <span class="pill">Business Partner</span>
+      <span class="pill">Walk-in</span>
+      <span class="pill">Excess / kg</span>
       <span class="pill">DB-backed</span>
     </div>
     <p>
-      Corridor fees are two global amounts: <strong>retail</strong> and <strong>wholesale</strong>, both per bag.
-      There is no sellable-service catalog; website, walk-in desk, and partner portal multiply bag count by the right rate.
+      Corridor fees are four Configuration amounts: <strong>retail</strong>, <strong>Business Partner</strong>, <strong>walk-in</strong> (all per bag),
+      and <strong>excess per kg</strong> above the 20 kg allowance. There is no sellable-service catalog.
     </p>
     <div class="flow">
-      <div class="flow-step"><strong>Retail</strong><span>Website / walk-in</span></div>
-      <div class="flow-step"><strong>Wholesale</strong><span>Partner portal</span></div>
-      <div class="flow-step"><strong>× bags</strong><span>Quote total</span></div>
-      <div class="flow-step"><strong>PSP pay</strong><span>→ OPEN</span></div>
+      <div class="flow-step"><strong>Retail</strong><span>Website Individual</span></div>
+      <div class="flow-step"><strong>Partner</strong><span>Partner portal</span></div>
+      <div class="flow-step"><strong>Walk-in</strong><span>KIA desk</span></div>
+      <div class="flow-step"><strong>+ excess</strong><span>$4/kg above 20 kg</span></div>
     </div>
     <ul>
-      <li><strong>Retail</strong> — Individual and Walk-in channels; KIA desk bag-count quotes. Default demo: USD 89.00.</li>
-      <li><strong>Wholesale</strong> — Partner portal after Admin <code>APPROVED</code>. Default demo: USD 70.00.</li>
+      <li><strong>Retail</strong> — website <code>INDIVIDUAL</code> channel. Default demo: USD 89.00 per bag.</li>
+      <li><strong>Business Partner</strong> — partner portal after Admin <code>APPROVED</code> (API field <code>wholesaleAmountMinor</code>). Default demo: USD 75.65.</li>
+      <li><strong>Walk-in</strong> — KIA desk <code>WALK_IN</code> quotes. Default demo: USD 89.00 (matches retail unless Admin changes it).</li>
+      <li><strong>Excess per kg</strong> — surcharge above 20 kg when estimated or intake weight is entered. Default demo: USD 4.00 (<code>400</code> minor).</li>
       <li><strong>Currency</strong> — usually USD for the pilot corridor.</li>
-      <li><strong>Partners</strong> — approve/disable only; they do <em>not</em> carry a per-partner rate field.</li>
+      <li><strong>Partners</strong> — approve/disable; optional per-partner rate override; otherwise Configuration Business Partner rate applies.</li>
     </ul>
     <div class="callout">
       Changing price does not rewrite historical bookings or payments — it affects new quotes going forward.
@@ -294,40 +297,44 @@
       then Airlines and Flights panels used by manifests and departure confirmation.
     </p>
     <ul>
-      <li>Current retail and wholesale display as major-unit amounts (e.g. USD 89.00).</li>
+      <li>Current retail, Business Partner, walk-in, and excess display as major-unit amounts (e.g. USD 89.00).</li>
       <li>ADMIN sees editable minor-unit fields and a save action.</li>
-      <li>Use Partners separately to approve agencies — wholesale fee still comes from this page.</li>
+      <li>Use Partners separately to approve agencies — default Business Partner fee comes from this page (per-partner overrides on Partners).</li>
     </ul>
     <div class="screen-desc">
-      <strong>Screen:</strong> Configuration → Pricing card with retail/wholesale summary and ADMIN form
-      (<code>retailAmountMinor</code>, <code>wholesaleAmountMinor</code>, currency). Recapture a screenshot as
-      <code>guide-11-catalog.png</code> replacement when convenient.
+      <strong>Screen:</strong> Configuration → Pricing card with retail / Business Partner / walk-in / excess summary and ADMIN form
+      (<code>retailAmountMinor</code>, <code>wholesaleAmountMinor</code>, <code>walkInAmountMinor</code>, <code>excessPerKgMinor</code>, currency).
+      Recapture a screenshot as <code>guide-11-catalog.png</code> replacement when convenient.
     </div>
   </section>
 
   <section class="page">
     <div class="kicker">Edit</div>
-    <h2>3. Edit retail &amp; wholesale</h2>
+    <h2>3. Edit retail, partner, walk-in &amp; excess</h2>
     <div class="pill-row">
       <span class="pill">ADMIN only</span>
       <span class="pill">PATCH /api/v1/config/pricing</span>
     </div>
     <ol>
       <li>Enter <strong>Retail amount (minor units)</strong> — e.g. <code>8900</code> for USD 89.00.</li>
-      <li>Enter <strong>Wholesale amount (minor units)</strong> — e.g. <code>7000</code> for USD 70.00.</li>
+      <li>Enter <strong>Business Partner amount (minor units)</strong> — e.g. <code>7565</code> for USD 75.65.</li>
+      <li>Enter <strong>Walk-in amount (minor units)</strong> — e.g. <code>8900</code> for USD 89.00.</li>
+      <li>Enter <strong>Excess per kg (minor units)</strong> — e.g. <code>400</code> for USD 4.00.</li>
       <li>Confirm <strong>Currency</strong> (pilot: USD).</li>
       <li>Save. A success notice confirms the row was stored.</li>
     </ol>
     <div class="callout warn">
-      Both amounts must be positive integers in minor units. Do not enter major units (89) when the form expects 8900.
+      All amounts must be positive integers in minor units (excess may be zero only if commercial policy allows; demo uses 400).
+      Do not enter major units (89) when the form expects 8900.
     </div>
     <div class="info-card">
       <h3>Who uses which rate</h3>
       <ul>
-        <li>Website Book (Individual / Walk-in) → retail</li>
+        <li>Website Book (<code>INDIVIDUAL</code>) → retail + excess when estimated kg entered</li>
         <li>Public <code>?ref=</code> referral → still retail (attribution only)</li>
-        <li>Partner portal while logged in → wholesale</li>
-        <li>KIA desk walk-in booking → retail</li>
+        <li>Partner portal while logged in → Business Partner rate (or per-partner override)</li>
+        <li>KIA desk walk-in booking → walk-in + excess at intake / quote weight</li>
+        <li>Intake top-up (extra bags / overweight) → excess / extra-bag quotation before receive clears</li>
       </ul>
     </div>
   </section>
@@ -343,8 +350,9 @@
         </tr>
       </thead>
       <tbody>
-        <tr><td>USD 70.00</td><td><code>7000</code></td></tr>
-        <tr><td>USD 89.00</td><td><code>8900</code></td></tr>
+        <tr><td>USD 4.00 (excess / kg)</td><td><code>400</code></td></tr>
+        <tr><td>USD 75.65 (Business Partner)</td><td><code>7565</code></td></tr>
+        <tr><td>USD 89.00 (retail / walk-in)</td><td><code>8900</code></td></tr>
         <tr><td>USD 100.00</td><td><code>10000</code></td></tr>
       </tbody>
     </table>
@@ -358,23 +366,23 @@
       <div>
         <h3>Who can do what</h3>
         <ul>
-          <li><strong>ADMIN</strong> — edit retail/wholesale; approve Partners.</li>
+          <li><strong>ADMIN</strong> — edit retail / Business Partner / walk-in / excess; approve Partners.</li>
           <li><strong>FINANCE / CX / READONLY</strong> — view Configuration; no pricing write.</li>
         </ul>
         <h3>Partners menu</h3>
         <ul>
           <li>Approve or disable agencies.</li>
           <li>Optional referral code for public attribution.</li>
-          <li>Do <strong>not</strong> expect a per-partner wholesale field — fee is global.</li>
+          <li>Optional per-partner rate on the Partners form; otherwise the Configuration Business Partner rate applies.</li>
         </ul>
       </div>
       <div class="info-card">
         <h3>Quick tips</h3>
         <ul>
-          <li>Keep wholesale below retail unless commercial policy says otherwise.</li>
+          <li>Keep Business Partner below retail unless commercial policy says otherwise.</li>
           <li>Double-check minor units before Save.</li>
           <li>Refresh after another admin changes prices.</li>
-          <li>UAT: partner@ login must quote wholesale from this page.</li>
+          <li>UAT: partner@ login must quote the Business Partner rate from this page.</li>
         </ul>
         <h3>Related menus</h3>
         <p class="muted">Partners · Bookings · Payments · Reports (Sales by channel) · Audits</p>

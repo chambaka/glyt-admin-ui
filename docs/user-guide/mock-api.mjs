@@ -103,7 +103,7 @@ const server = http.createServer((req, res) => {
 
   if (path === '/api/v1/auth/forgot-password') {
     return json(res, 200, {
-      message: 'If that email is registered with a phone number, an SMS reset code was sent.',
+      message: 'If that email is registered, an email reset code was sent.',
       resetToken: 'A7K3M'
     })
   }

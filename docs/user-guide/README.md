@@ -12,10 +12,11 @@ Definitive ops console guide for ADMIN / FINANCE / CX / READONLY roles.
 
 ## Topics covered
 
-- Login, roles, forgot-password SMS, change password
+- Login, roles, forgot-password email, change password
 - All console menus (Dashboard through Users)
-- Configuration → Pricing (retail/wholesale; no service catalog)
-- Finance day: four cargo docs, Mark Payment Completed, Revenue view
+- Configuration → Pricing (retail / Business Partner USD 75.65 / walk-in / $4 excess-per-kg; per-partner overrides)
+- Bookings: intake top-up waiver (Approve intake amendment)
+- Finance day: INVOICE, AWB, PAYMENT_PROOF, AIRLINE_PAYMENT_RECEIPT (LPO optional), Mark Payment Completed
 - CX desk: Search 360, cases, queues, hard limits
 
 ## Regenerate PDF

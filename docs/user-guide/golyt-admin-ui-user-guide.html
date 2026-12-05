@@ -407,13 +407,13 @@
     <p class="caption">Figure D1 — Ops console login</p>
     <ol>
       <li>Open ops console (local: http://localhost:5180). Sign in with a console role email.</li>
-      <li><strong>Forgot password</strong>: request SMS code, enter code, set a new password
+      <li><strong>Forgot password</strong>: request email code, enter code, set a new password
         (≥10 chars, upper/lower/number/special <code>!@#$%^&amp;*</code>).</li>
       <li><strong>Change password</strong>: forced when <code>mustChangePassword</code> is set (new users).
         Demo seeds usually skip the force flag — still change before production.</li>
     </ol>
-    <div class="shot narrow"><img src="screenshots/ops/guide-01b-forgot-sms.png" alt="Forgot password SMS" /></div>
-    <p class="caption">Figure D2 — Forgot password (SMS)</p>
+    <div class="shot narrow"><img src="screenshots/ops/guide-01b-forgot-sms.png" alt="Forgot password email" /></div>
+    <p class="caption">Figure D2 — Forgot password (email)</p>
     <div class="shot narrow"><img src="screenshots/ops/guide-01c-change-password.png" alt="Change password" /></div>
     <p class="caption">Figure D3 — Change password</p>
   </section>
@@ -494,19 +494,20 @@
 
   <section class="page">
     <div class="kicker">Admin UI</div>
-    <h2>D9. Bookings (incl. intake amendment approve)</h2>
+    <h2>D9. Bookings (incl. intake top-up / amendment)</h2>
     <div class="shot medium"><img src="screenshots/ops/guide-07-bookings.png" alt="Bookings" /></div>
     <p class="caption">Figure D9 — Bookings</p>
     <ol>
       <li>Filter by status / channel. Open a booking for bag list and payment state.</li>
-      <li>When KIA intake is held for extra bags or overweight, Admin opens the booking and chooses
-        <strong>Approve intake amendment</strong>.</li>
-      <li>Only after approval can officers continue receive/seal for the amended quote.</li>
+      <li>When KIA intake is held for extra bags or overweight, the system creates an <strong>intake top-up quotation</strong>
+        ($4/kg excess and/or extra bag at the channel rate). Prefer collecting the top-up via desk PSP.</li>
+      <li>Admin may instead open the booking and choose <strong>Approve intake amendment</strong> to waive the top-up.</li>
+      <li>Only after top-up payment succeeds or Admin waiver can officers continue receive/seal.</li>
       <li>Refunds (if any) are ADMIN-only from Payments — not from this screen’s amendment control.</li>
     </ol>
     <div class="callout warn">
-      Overweight threshold for intake hold: <strong>20 kg</strong> unless Admin approves an intake amendment.
-      Extra bags beyond the paid quote also hold until amendment.
+      Overweight threshold for intake hold: <strong>20 kg</strong>. Extra bags beyond the paid quote also hold.
+      Clear the hold with top-up payment or Admin amendment approval.
     </div>
   </section>
 
@@ -544,7 +545,7 @@
       <strong>Screen (map to Finance day):</strong> Shipments list with status filters
       (<code>DRAFT</code>, <code>SUBMITTED</code>, <code>PAYMENT_COMPLETED</code>, <code>DISPATCHED</code>, <code>CANCELLED</code>).
       Open a <code>SUBMITTED</code> shipment → upload <strong>Invoice</strong>, <strong>AWB</strong>,
-      <strong>GoLyt payment proof</strong>, <strong>cargo receipt (LPO)</strong> → enable
+      <strong>GoLyt payment proof</strong>, <strong>airline payment receipt</strong> → enable
       <strong>Mark Payment Completed</strong>.
     </div>
     <div class="callout warn">
@@ -574,10 +575,10 @@
     <p class="caption">Figure D12 — Facilities</p>
 
     <h2>D14–D15. Configuration (Pricing · Airlines · Flights)</h2>
-    <p>Open <strong>Configuration</strong> in the left rail. There is <strong>no service catalog</strong> — quotes are bag count × configured rates.</p>
+    <p>Open <strong>Configuration</strong> in the left rail. There is <strong>no service catalog</strong> — quotes are bag count × channel rate, plus optional excess above 20 kg.</p>
     <ul>
-      <li><strong>Pricing</strong> — DB-backed retail and wholesale per bag (defaults <strong>USD 89.00</strong> / <strong>USD 70.00</strong>).
-        Website and walk-in use retail; partner portal uses wholesale. ADMIN edits minor units; other roles typically read.</li>
+      <li><strong>Pricing</strong> — DB-backed retail, Business Partner, walk-in, and excess-per-kg (defaults <strong>USD 89.00</strong> / <strong>USD 75.65</strong> / <strong>USD 89.00</strong> / <strong>USD 4.00</strong>).
+        Website uses retail (+ excess); KIA desk uses walk-in (+ excess); partner portal uses the Business Partner rate (or per-partner override). ADMIN edits minor units; other roles typically read.</li>
       <li><strong>Airlines / Flights</strong> — used by manifests and departure confirmation. Keep codes aligned with real KIA→ZNZ schedules.</li>
     </ul>
     <div class="screen-desc">
@@ -589,7 +590,7 @@
   <section class="part-divider">
     <div class="letter">07</div>
     <h2>Partners, CX desk, Reports</h2>
-    <p>Wholesale partners, customer 360, and CSV exports.</p>
+    <p>Business Partners, customer 360, and CSV exports.</p>
   </section>
 
   <section class="page">
@@ -598,14 +599,14 @@
     <div class="screen-desc">
       <strong>Screen (ADMIN only — no dedicated screenshot yet):</strong> Partners list with status
       (<code>PENDING</code> / <code>APPROVED</code> / <code>DISABLED</code>), legal name, contact, email,
-      referral code. Approve or disable registrants. Wholesale booking fee is global under
-      <strong>Configuration → Pricing</strong> — not set per partner.
+      referral code. Approve or disable registrants. Default Business Partner rate is under
+      <strong>Configuration → Pricing</strong>; Admin may also assign a per-partner rate on the Partners form.
       Partners then use website <code>#/partner</code>.
     </div>
     <ol>
       <li>Open Partners (ADMIN).</li>
       <li>Review <code>PENDING</code> registrations.</li>
-      <li>Confirm retail/wholesale under Configuration → Pricing if needed.</li>
+      <li>Confirm retail / Business Partner / walk-in / excess under Configuration → Pricing if needed.</li>
       <li>Set status <strong>APPROVED</strong> (or DISABLED to cut off booking).</li>
     </ol>
 
@@ -723,7 +724,7 @@
       <tr><td>Invoice</td><td><code>INVOICE</code></td><td>Airline/cargo invoice for the sector</td></tr>
       <tr><td>AWB</td><td><code>AWB</code></td><td>Air waybill KIA → ZNZ</td></tr>
       <tr><td>GoLyt proof</td><td><code>PAYMENT_PROOF</code></td><td>Bank/MM proof that GoLyt paid cargo</td></tr>
-      <tr><td>Cargo receipt</td><td><code>LPO</code></td><td>Local purchase order / cargo booking authority</td></tr>
+      <tr><td>Airline payment receipt</td><td><code>AIRLINE_PAYMENT_RECEIPT</code></td><td>Cargo company payment acknowledgement</td></tr>
     </table>
     <ol>
       <li>Open the shipment detail. Check the <strong>Missing</strong> list for any of the four types.</li>
@@ -791,7 +792,8 @@
         <ul class="checklist">
           <li>Opened shipment detail</li>
           <li>Bag count and weight make sense</li>
-          <li>LPO uploaded</li>
+          <li>Airline payment receipt uploaded</li>
+          <li>LPO uploaded (optional)</li>
           <li>AWB uploaded</li>
           <li>INVOICE uploaded</li>
           <li>PAYMENT_PROOF uploaded</li>
@@ -832,7 +834,7 @@
       Do not invent a second shipment to bypass Payment Completed.
     </div>
     <p class="footer-note">
-      GoLyt Finance Officer Guide · Finance day · BRD v2 ·
+      GoLyt Finance Officer Guide · Finance day · BRD V3 ·
       Source: docs/role-guides/golyt-finance-officer-guide.html
     </p>
   </section>
@@ -859,7 +861,7 @@
           <li>Mark shipment Payment Completed</li>
           <li>Move bag custody</li>
           <li>Approve refunds</li>
-          <li>Approve intake amendments</li>
+          <li>Waive intake top-ups (Approve intake amendment) when policy allows</li>
         </ul>
       </div>
     </div>
@@ -882,7 +884,7 @@
     <div class="screen-desc">
       <strong>CX desk → Search:</strong> Query by name, phone, email, booking or bag code. Unverified search results
       <strong>mask</strong> phone and email. Use <strong>Reveal full phone/email</strong> only when policy and identity checks allow.
-      Partner wholesale cost must not appear in traveller-facing privacy views (UAT-CX-01).
+      Partner partner cost must not appear in traveller-facing privacy views (UAT-CX-01).
     </div>
     <ol>
       <li>Sign in as <code>cx@golyt.co.tz</code> on the ops console.</li>
@@ -895,7 +897,7 @@
     <div class="pill-row">
       <span class="pill">Masked by default</span>
       <span class="pill">Reveal on policy</span>
-      <span class="pill">No wholesale leak</span>
+      <span class="pill">No partner-rate leak</span>
     </div>
     <div class="callout">
       For pending payment questions: explain status to the traveller and route them to pay on the website
@@ -1002,7 +1004,7 @@
       </div>
     </div>
     <p class="footer-note">
-      GoLyt CX Officer Guide · CX desk · BRD v2 ·
+      GoLyt CX Officer Guide · CX desk · BRD V3 ·
       Source: docs/role-guides/golyt-cx-officer-guide.html
     </p>
   </section>
@@ -1021,16 +1023,16 @@
     <p class="caption">Figure D15 — Audits</p>
 
     <h2>D20. Users</h2>
-    <p>ADMIN-only user management: create staff, set role, location (KIA/ZNZ for officers), reset via SMS where configured.</p>
+    <p>ADMIN-only user management: create staff, set role, location (KIA/ZNZ for officers), reset via email code where configured.</p>
     <div class="shot medium"><img src="screenshots/ops/guide-14-users.png" alt="Users" /></div>
     <p class="caption">Figure D16 — Users</p>
     <div class="shot narrow"><img src="screenshots/ops/guide-15-users-add-dialog.png" alt="Add user" /></div>
     <p class="caption">Figure D17 — Add user dialog</p>
     <div class="callout">
-      New users should receive a temporary password or SMS reset and be forced to change password on first login in production.
+      New users should receive a temporary password or email reset and be forced to change password on first login in production.
     </div>
     <p class="footer-note">
-      GoLyt Ops Console Guide · Admin UI · BRD v2 ·
+      GoLyt Ops Console Guide · Admin UI · BRD V3 ·
       Source: docs/role-guides/golyt-ops-console-guide.html
     </p>
   </section>

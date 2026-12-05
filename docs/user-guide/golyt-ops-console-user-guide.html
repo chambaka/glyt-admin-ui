@@ -302,7 +302,7 @@
   <section class="page">
     <div class="kicker">Getting started</div>
     <h2>1. Sign in</h2>
-    <div class="pill-row"><span class="pill">Auth</span><span class="pill">ADMIN / READONLY</span><span class="pill">SMS reset</span></div>
+    <div class="pill-row"><span class="pill">Auth</span><span class="pill">ADMIN / READONLY</span><span class="pill">Email reset</span></div>
     <p>The sign-in screen is the first step into the ops console. Use your staff email and password, then choose <strong>Enter console</strong>.</p>
     <ul>
       <li><strong>Forgot password</strong> sends a short SMS code to the phone on your account (not an email link).</li>
@@ -316,7 +316,7 @@
     </div>
     <div class="shot"><img src="screenshots/guide-01-login.png" alt="Sign in screen" /></div>
     <p class="caption">Figure 1 — Staff sign-in for the GoLyt ops console.</p>
-    <div class="shot"><img src="screenshots/guide-01b-forgot-sms.png" alt="Forgot password SMS reset" /></div>
+    <div class="shot"><img src="screenshots/guide-01b-forgot-sms.png" alt="Forgot password email reset" /></div>
     <p class="caption">Figure 1b — Forgot password: request an SMS code, then set a new password.</p>
     <div class="shot"><img src="screenshots/guide-01c-change-password.png" alt="Forced password change" /></div>
     <p class="caption">Figure 1c — Required password change after first login or admin reset, with live rule checklist.</p>
@@ -451,22 +451,24 @@
   <section class="page">
     <div class="kicker">Admin</div>
     <h2>11. Configuration (Pricing)</h2>
-    <div class="pill-row"><span class="pill">Retail</span><span class="pill">Wholesale</span><span class="pill">Per bag</span></div>
+    <div class="pill-row"><span class="pill">Retail</span><span class="pill">Business Partner</span><span class="pill">Walk-in</span><span class="pill">Excess / kg</span></div>
     <p>
       There is <strong>no service catalog</strong>. Corridor fees live under <strong>Configuration → Pricing</strong>
-      (same page as Airlines and Flights). Quotes are bag count × the configured rate.
+      (same page as Airlines and Flights). Quotes are bag count × channel rate, plus optional excess above 20 kg.
     </p>
     <ul>
-      <li><strong>Retail</strong> — website Individual / Walk-in and KIA desk quotes (default USD 89.00 per bag).</li>
-      <li><strong>Wholesale</strong> — partner portal after Admin APPROVED (default USD 70.00 per bag).</li>
+      <li><strong>Retail</strong> — website Individual (default USD 89.00 per bag).</li>
+      <li><strong>Business Partner</strong> — partner portal after Admin APPROVED (default USD 75.65; optional per-partner override).</li>
+      <li><strong>Walk-in</strong> — KIA desk quotes (default USD 89.00).</li>
+      <li><strong>Excess per kg</strong> — USD 4.00 above 20 kg when weight is entered; also used for intake top-ups.</li>
       <li>ADMIN edits amounts in minor units + currency; other console roles typically read.</li>
     </ul>
-    <div class="callout warn">Amounts are stored in minor units (for example USD 89.00 is entered as <code>8900</code>). Changes affect new quotes only.</div>
+    <div class="callout warn">Amounts are stored in minor units (for example USD 89.00 is entered as <code>8900</code>, USD 75.65 as <code>7565</code>, USD 4.00 as <code>400</code>). Changes affect new quotes only.</div>
     <div class="screen-desc">
-      <strong>Screen:</strong> Configuration → Pricing shows current retail/wholesale display amounts and an ADMIN edit form.
+      <strong>Screen:</strong> Configuration → Pricing shows current retail / Business Partner / walk-in / excess display amounts and an ADMIN edit form.
       Recapture <code>guide-11-catalog.png</code> as Configuration Pricing when convenient; treat the figure as illustrative until then.
     </div>
-    <p class="caption">Figure 11 — Configuration Pricing (retail + wholesale per bag).</p>
+    <p class="caption">Figure 11 — Configuration Pricing (retail, Business Partner, walk-in, excess).</p>
   </section>
 
   <section class="page">
