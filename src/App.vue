@@ -4,6 +4,8 @@ import { session } from './session'
 import { logout } from './api'
 import { confirmDialog } from './dialog'
 import AppDialogs from './components/AppDialogs.vue'
+import PwaInstallBanner from './components/PwaInstallBanner.vue'
+import PwaUpdateBanner from './components/PwaUpdateBanner.vue'
 import LoginView from './views/LoginView.vue'
 import PasswordView from './views/PasswordView.vue'
 import DashboardView from './views/DashboardView.vue'
@@ -93,6 +95,8 @@ onBeforeUnmount(() => {
 
 <template>
   <AppDialogs />
+  <PwaUpdateBanner />
+  <PwaInstallBanner />
 
   <div v-if="!session.user || session.user.mustChangePassword" class="app-shell auth-only">
     <LoginView v-if="!session.user" />
