@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { session } from './session'
 import { logout } from './api'
 import { confirmDialog } from './dialog'
@@ -52,7 +52,12 @@ const canSeeCx = computed(() =>
   ['ADMIN', 'CX_OFFICER', 'READONLY'].includes(session.user?.role)
 )
 const navOpen = ref(false)
+const mobileNav = ref(false)
 const pageTitle = computed(() => titles[session.page] || 'Ops console')
+const railHidden = computed(() => mobileNav.value && !navOpen.value)
+
+let mobileMq
+let onMobileMqChange
 
 function go(page) {
   session.page = page
@@ -88,8 +93,28 @@ watch(navOpen, (open) => {
   document.body.classList.toggle('nav-locked', open)
 })
 
+watch(mobileNav, (isMobile) => {
+  if (!isMobile) {
+    navOpen.value = false
+    document.body.classList.remove('nav-locked')
+  }
+})
+
+onMounted(() => {
+  mobileMq = window.matchMedia('(max-width: 960px)')
+  onMobileMqChange = () => {
+    mobileNav.value = mobileMq.matches
+  }
+  onMobileMqChange()
+  if (mobileMq.addEventListener) mobileMq.addEventListener('change', onMobileMqChange)
+  else mobileMq.addListener(onMobileMqChange)
+})
+
 onBeforeUnmount(() => {
   document.body.classList.remove('nav-locked')
+  if (!mobileMq || !onMobileMqChange) return
+  if (mobileMq.removeEventListener) mobileMq.removeEventListener('change', onMobileMqChange)
+  else mobileMq.removeListener(onMobileMqChange)
 })
 </script>
 
@@ -149,7 +174,7 @@ onBeforeUnmount(() => {
       @click="closeNav"
     />
 
-    <aside id="side-rail" class="side-rail" :aria-hidden="false">
+    <aside id="side-rail" class="side-rail" :aria-hidden="railHidden">
       <div class="side-brand">
         <div class="logo-plate">
           <img src="/logo.png" alt="GoLyt — Go light. Explore more." />
@@ -165,13 +190,13 @@ onBeforeUnmount(() => {
             <button type="button" :class="{ on: session.page === 'workload' }" @click="go('workload')">Workload</button>
             <button type="button" :class="{ on: session.page === 'exceptions' }" @click="go('exceptions')">Exceptions</button>
             <button type="button" :class="{ on: session.page === 'support' }" @click="go('support')">Support</button>
-          </div>
             <button
               v-if="canSeeCx"
               type="button"
               :class="{ on: session.page === 'cx' }"
               @click="go('cx')"
             >CX desk</button>
+          </div>
         </div>
 
         <div>
@@ -199,13 +224,13 @@ onBeforeUnmount(() => {
               :class="{ on: session.page === 'users' }"
               @click="go('users')"
             >Users</button>
-          </div>
             <button
               v-if="session.user.role === 'ADMIN'"
               type="button"
               :class="{ on: session.page === 'partners' }"
               @click="go('partners')"
             >Partners</button>
+          </div>
         </div>
       </div>
 
