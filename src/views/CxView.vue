@@ -9,7 +9,8 @@ const queues = [
   { id: 'mine', label: 'Mine' },
   { id: 'unassigned', label: 'Unassigned' },
   { id: 'overdue', label: 'Overdue' },
-  { id: 'critical', label: 'Critical' }
+  { id: 'critical', label: 'Critical' },
+  { id: 'lost', label: 'Lost & Found' }
 ]
 
 const deskTab = ref(session.cxTab === 'inbox' ? 'inbox' : 'cases')

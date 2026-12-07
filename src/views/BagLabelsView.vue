@@ -110,7 +110,7 @@ onMounted(load)
   <div v-else>
     <div class="page-toolbar">
       <p class="tagline">
-        Allocate unused bag codes, download a ZIP of QR PNGs for the print shop, then claim stickers at KIA intake.
+        Allocate unused bag codes, download a ZIP of sticker PNGs (one Lost &amp; Found QR each; ops scans the same sticker) for the print shop, then claim at KIA intake.
       </p>
       <div class="toolbar-actions">
         <button
@@ -166,7 +166,7 @@ onMounted(load)
           </thead>
           <tbody>
             <tr v-for="batch in batches" :key="batch.batchId">
-              <td class="mono">{{ batch.batchId.slice(0, 8) }}…</td>
+              <td class="mono">{{ batch.batchId }}</td>
               <td>{{ batch.total }}</td>
               <td>{{ batch.unused }}</td>
               <td>{{ batch.claimed }}</td>
@@ -210,7 +210,7 @@ onMounted(load)
             <tr v-for="row in rows" :key="row.id">
               <td class="mono">{{ row.code }}</td>
               <td>{{ row.status }}</td>
-              <td class="mono tiny">{{ row.batchId.slice(0, 8) }}…</td>
+              <td class="mono tiny">{{ row.batchId }}</td>
               <td class="tiny">{{ row.createdAt?.slice(0, 19)?.replace('T', ' ') }}</td>
               <td>{{ row.claimedBagId || '—' }}</td>
               <td>
