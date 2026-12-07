@@ -41,44 +41,53 @@ const kpis = computed(() => {
       label: 'Sales volume',
       value: c.salesVolume ?? 0,
       hint: growthLabel(c.salesGrowthRate),
+      tip: 'Number of bookings created in the selected period (all channels).',
       page: 'bookings'
     },
     {
       key: 'revenue',
       label: 'Recognized revenue',
       value: money(c.recognizedRevenueMinor, c.currency),
+      money: true,
       hint: growthLabel(c.revenueGrowthRate),
+      tip: 'Paid booking revenue recognized in this period. Growth compares to the previous equal-length window.',
       page: 'payments'
     },
     {
       key: 'contribution',
       label: 'Cash contribution',
       value: money(f.contributionMinor, f.currency),
+      money: true,
       hint: f.basis === 'CASH_PROVISIONAL' ? 'Provisional · cash basis' : null,
+      tip: 'Cash collected in the period (provisional cash basis). Not full accrual P&L.',
       page: 'payments'
     },
     {
       key: 'customers',
       label: 'Customers',
       value: c.customersCount ?? 0,
+      tip: 'Distinct customers linked to bookings in the selected period.',
       page: 'customers'
     },
     {
       key: 'custody',
       label: 'Active custody',
       value: data.value.activeCustody ?? 0,
+      tip: 'Bags currently in the corridor (not yet delivered / collected).',
       page: 'bags'
     },
     {
       key: 'deliveries',
       label: 'Deliveries done',
       value: o.deliveriesCompleted ?? 0,
+      tip: 'Hotel deliveries completed in the selected period.',
       page: 'bags'
     },
     {
       key: 'sla',
       label: 'SLA compliance',
       value: o.slaCompliancePercent == null ? '—' : `${o.slaCompliancePercent}%`,
+      tip: 'Share of closed exception work that met SLA targets in this period.',
       page: 'exceptions'
     },
     {
@@ -86,10 +95,33 @@ const kpis = computed(() => {
       label: 'Open exceptions',
       value: o.openExceptions ?? 0,
       bad: (o.openExceptions || 0) > 0,
+      tip: 'Open baggage exceptions still needing resolution.',
       page: 'exceptions'
     }
   ]
 })
+
+const integrityStats = computed(() => [
+  {
+    key: 'geofence',
+    label: 'Geofence failures',
+    value: data.value?.integrity?.geofenceFailures ?? 0,
+    bad: (data.value?.integrity?.geofenceFailures || 0) > 0,
+    tip: 'Custody events in this period with GPS that failed the geofence check.'
+  },
+  {
+    key: 'overrides',
+    label: 'Overrides',
+    value: data.value?.integrity?.locationOverrides ?? 0,
+    tip: 'Invalid location events completed with an admin override reason (still auditable).'
+  },
+  {
+    key: 'invalid7d',
+    label: 'Invalid (7d)',
+    value: data.value?.integrity?.recentInvalidEvents ?? 0,
+    tip: 'All custody events in the last 7 days marked location-invalid (rolling week, not period filter).'
+  }
+])
 
 async function load() {
   busy.value = true
@@ -123,6 +155,10 @@ function freshnessLabel() {
   } catch {
     return data.value.dataFreshness
   }
+}
+
+function stopTip(event) {
+  event.stopPropagation()
 }
 
 watch(
@@ -182,8 +218,20 @@ onBeforeUnmount(() => {
           :style="{ animationDelay: `${i * 30}ms` }"
           @click="openPage(card.page)"
         >
-          <div class="label">{{ card.label }}</div>
-          <div class="stat" :class="{ bad: card.bad }">{{ card.value }}</div>
+          <div class="label-row">
+            <div class="label">{{ card.label }}</div>
+            <span
+              class="stat-tip"
+              role="img"
+              :aria-label="card.tip"
+              :data-tip="card.tip"
+              tabindex="0"
+              @click="stopTip"
+              @keydown.enter.stop.prevent
+              @keydown.space.stop.prevent
+            >i</span>
+          </div>
+          <div class="stat" :class="{ bad: card.bad, money: card.money }">{{ card.value }}</div>
           <div v-if="card.hint" class="hint">{{ card.hint }}</div>
         </button>
       </div>
@@ -204,7 +252,19 @@ onBeforeUnmount(() => {
             class="pipeline-stage"
             @click="openPage('bags', { bagStatus: stage.key })"
           >
-            <strong>{{ stage.count }}</strong>
+            <div class="stage-head">
+              <strong>{{ stage.count }}</strong>
+              <span
+                class="stat-tip"
+                role="img"
+                :aria-label="`Bags currently in status ${stage.label}`"
+                :data-tip="`Bags currently in status “${stage.label}”. Click to open the Bags list filtered to this stage.`"
+                tabindex="0"
+                @click="stopTip"
+                @keydown.enter.stop.prevent
+                @keydown.space.stop.prevent
+              >i</span>
+            </div>
             <span>{{ stage.label }}</span>
           </button>
         </div>
@@ -221,7 +281,19 @@ onBeforeUnmount(() => {
             class="dept-card"
             @click="openPage(dept.deepLink || 'workload')"
           >
-            <div class="label">{{ dept.label }}</div>
+            <div class="label-row">
+              <div class="label">{{ dept.label }}</div>
+              <span
+                class="stat-tip"
+                role="img"
+                :aria-label="`${dept.primaryLabel}; ${dept.secondaryCount} ${dept.secondaryLabel}`"
+                :data-tip="`${dept.label}: ${dept.primaryLabel} is the headline count. Secondary: ${dept.secondaryCount} ${dept.secondaryLabel}.`"
+                tabindex="0"
+                @click="stopTip"
+                @keydown.enter.stop.prevent
+                @keydown.space.stop.prevent
+              >i</span>
+            </div>
             <div class="stat">{{ dept.primaryCount }}</div>
             <div class="hint">{{ dept.primaryLabel }}</div>
             <div class="hint">{{ dept.secondaryCount }} {{ dept.secondaryLabel }}</div>
@@ -258,17 +330,18 @@ onBeforeUnmount(() => {
         <section class="panel">
           <h3>Tracking integrity</h3>
           <div class="grid compact-grid">
-            <div class="metric">
-              <div class="label">Geofence failures</div>
-              <div class="stat" :class="{ bad: data.integrity?.geofenceFailures > 0 }">{{ data.integrity?.geofenceFailures ?? 0 }}</div>
-            </div>
-            <div class="metric">
-              <div class="label">Overrides</div>
-              <div class="stat">{{ data.integrity?.locationOverrides ?? 0 }}</div>
-            </div>
-            <div class="metric">
-              <div class="label">Invalid (7d)</div>
-              <div class="stat">{{ data.integrity?.recentInvalidEvents ?? 0 }}</div>
+            <div v-for="stat in integrityStats" :key="stat.key" class="metric">
+              <div class="label-row">
+                <div class="label">{{ stat.label }}</div>
+                <span
+                  class="stat-tip"
+                  role="img"
+                  :aria-label="stat.tip"
+                  :data-tip="stat.tip"
+                  tabindex="0"
+                >i</span>
+              </div>
+              <div class="stat" :class="{ bad: stat.bad }">{{ stat.value }}</div>
             </div>
           </div>
           <p class="hint">Investigate rejected GPS events on bag custody timelines. Overrides remain auditable.</p>
