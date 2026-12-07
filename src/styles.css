@@ -1375,11 +1375,28 @@ button.icon-btn:disabled {
 
 button.danger {
   background: linear-gradient(180deg, #c63a31, #b42318);
+  color: #fff;
+  border-color: transparent;
   box-shadow: 0 8px 18px rgba(180, 35, 24, 0.28);
 }
 
 button.danger:hover {
+  color: #fff;
   box-shadow: 0 12px 24px rgba(180, 35, 24, 0.34);
+}
+
+button.ghost.danger {
+  background: transparent;
+  color: var(--err);
+  border-color: rgba(180, 35, 24, 0.35);
+  box-shadow: none;
+}
+
+button.ghost.danger:hover {
+  background: rgba(180, 35, 24, 0.1);
+  color: var(--err);
+  border-color: rgba(180, 35, 24, 0.5);
+  box-shadow: none;
 }
 
 .section-kicker {

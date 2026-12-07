@@ -112,8 +112,11 @@ async function download(path, filename, failureMessage) {
     try {
       const body = await response.json()
       if (body?.error) message = body.error
+      else if (response.status === 403) message = 'You do not have permission to download this file.'
+      else if (response.status === 401) message = expiredMessage
     } catch {
-      if (!session.user) message = expiredMessage
+      if (response.status === 403) message = 'Download blocked (403). Confirm you are signed in as ADMIN and the API is up to date.'
+      else if (!session.user) message = expiredMessage
     }
     throw new Error(message)
   }

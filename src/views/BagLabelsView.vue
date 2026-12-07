@@ -72,9 +72,9 @@ async function allocate() {
 async function downloadZip(batchId) {
   try {
     await downloadFile(
-      `/api/v1/bag-labels/batches/${encodeURIComponent(batchId)}/zip`,
+      `/api/v1/bag-labels/batches/${encodeURIComponent(batchId)}/download`,
       `bag-labels-${batchId}.zip`,
-      'ZIP download failed'
+      'Label pack download failed'
     )
   } catch (err) {
     await notify.error(err.message)
@@ -216,7 +216,7 @@ onMounted(load)
               <td>
                 <button
                   v-if="row.status === 'UNUSED'"
-                  class="ghost danger"
+                  class="danger"
                   type="button"
                   @click="voidLabel(row)"
                 >
@@ -283,8 +283,5 @@ onMounted(load)
 }
 .tiny {
   font-size: 0.8rem;
-}
-.danger {
-  color: #a33;
 }
 </style>
