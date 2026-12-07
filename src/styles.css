@@ -39,6 +39,7 @@
   --shadow-btn-hover: 0 14px 28px rgba(11, 127, 176, 0.34);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --space: 8px;
+  --tile-text: #ff9f1c;
   --accent-hairline: linear-gradient(90deg, rgba(26, 158, 214, 0.85), rgba(5, 36, 69, 0.12) 55%, transparent);
 }
 
@@ -796,7 +797,7 @@ button.icon-btn:hover svg {
   background:
     linear-gradient(180deg, rgba(0, 165, 232, 0.14), transparent 28%),
     linear-gradient(165deg, #08345c 0%, var(--navy) 42%, var(--navy-deep) 100%);
-  color: #e8f4fb;
+  color: var(--tile-text);
   text-align: left;
   white-space: normal;
   box-shadow: 0 12px 28px rgba(5, 36, 69, 0.22);
@@ -812,6 +813,7 @@ button.metric {
   letter-spacing: normal;
   line-height: inherit;
   min-height: 0;
+  color: var(--tile-text);
   box-shadow: 0 12px 28px rgba(5, 36, 69, 0.22);
 }
 
@@ -841,11 +843,18 @@ button.metric {
   margin: 0 0 6px;
 }
 
+.metric .label,
+.metric .stat,
+.metric .hint,
+.metric .stat.bad,
+.metric .stat-tip {
+  color: var(--tile-text);
+}
+
 .metric .label {
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #ffffff;
   font-weight: 700;
   margin: 0;
   line-height: 1.35;
@@ -857,7 +866,6 @@ button.metric {
 .metric .stat {
   font-family: var(--font-display);
   font-size: clamp(1.05rem, 1.6vw, 1.35rem);
-  color: #ffffff;
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.15;
@@ -875,16 +883,12 @@ button.metric {
   margin-top: 8px;
   font-size: 0.72rem;
   font-weight: 500;
-  color: #ffffff;
   line-height: 1.35;
 }
 
-.metric .stat.bad { color: #ffffff; }
-
 .metric .stat-tip {
-  border-color: rgba(255, 255, 255, 0.45);
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
+  border-color: rgba(255, 159, 28, 0.55);
+  background: rgba(255, 159, 28, 0.16);
 }
 
 .grid > .card {
@@ -2144,13 +2148,17 @@ button.ghost.danger:hover {
   background:
     linear-gradient(180deg, rgba(0, 165, 232, 0.14), transparent 28%),
     linear-gradient(165deg, #08345c 0%, var(--navy) 42%, var(--navy-deep) 100%);
-  color: #e8f4fb;
+  color: var(--tile-text);
   box-shadow: 0 12px 28px rgba(5, 36, 69, 0.22);
   overflow: visible;
   transition:
     border-color 160ms var(--ease),
     box-shadow 160ms var(--ease),
     transform 160ms var(--ease);
+}
+
+button.pipeline-stage {
+  color: var(--tile-text);
 }
 
 .pipeline-stage .stage-head {
@@ -2169,8 +2177,9 @@ button.ghost.danger:hover {
 
 .pipeline-stage,
 .pipeline-stage strong,
-.pipeline-stage span {
-  color: #ffffff;
+.pipeline-stage span,
+.pipeline-stage .stat-tip {
+  color: var(--tile-text);
 }
 
 .pipeline-stage strong {
@@ -2181,9 +2190,8 @@ button.ghost.danger:hover {
 }
 
 .pipeline-stage .stat-tip {
-  border-color: rgba(255, 255, 255, 0.45);
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
+  border-color: rgba(255, 159, 28, 0.55);
+  background: rgba(255, 159, 28, 0.16);
 }
 
 /* Stat info tooltip */
@@ -2270,7 +2278,7 @@ button.ghost.danger:hover {
   background:
     linear-gradient(180deg, rgba(0, 165, 232, 0.14), transparent 28%),
     linear-gradient(165deg, #08345c 0%, var(--navy) 42%, var(--navy-deep) 100%);
-  color: #e8f4fb;
+  color: var(--tile-text);
   box-shadow: 0 12px 28px rgba(5, 36, 69, 0.22);
   white-space: normal;
   overflow: visible;
@@ -2278,6 +2286,10 @@ button.ghost.danger:hover {
     border-color 160ms var(--ease),
     box-shadow 160ms var(--ease),
     transform 160ms var(--ease);
+}
+
+button.dept-card {
+  color: var(--tile-text);
 }
 
 .dept-card .label-row {
@@ -2291,8 +2303,9 @@ button.ghost.danger:hover {
 .dept-card,
 .dept-card .label,
 .dept-card .stat,
-.dept-card .hint {
-  color: #ffffff;
+.dept-card .hint,
+.dept-card .stat-tip {
+  color: var(--tile-text);
 }
 
 .dept-card .label {
@@ -2321,9 +2334,8 @@ button.ghost.danger:hover {
 }
 
 .dept-card .stat-tip {
-  border-color: rgba(255, 255, 255, 0.45);
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
+  border-color: rgba(255, 159, 28, 0.55);
+  background: rgba(255, 159, 28, 0.16);
 }
 
 .dept-card:hover {
