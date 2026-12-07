@@ -274,6 +274,25 @@ h3 {
   border-bottom: 1px solid rgba(232, 244, 251, 0.12);
 }
 
+.side-brand-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.side-brand-row .logo-plate {
+  flex: 1;
+  min-width: 0;
+}
+
+.rail-collapse-btn {
+  margin-top: 2px;
+}
+
+.nav-item-short {
+  display: none;
+}
+
 .side-brand .logo-plate {
   background: #ffffff;
   border-radius: 12px;
@@ -282,6 +301,75 @@ h3 {
   align-items: center;
   justify-content: center;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+/* Desktop: collapse entire side rail to a compact strip */
+.app-shell.rail-collapsed {
+  grid-template-columns: 72px minmax(0, 1fr);
+}
+
+.app-shell.rail-collapsed .side-rail {
+  padding: 16px 8px;
+  gap: 14px;
+  overflow-x: hidden;
+}
+
+.app-shell.rail-collapsed .side-brand-row {
+  flex-direction: column;
+  align-items: center;
+}
+
+.app-shell.rail-collapsed .side-brand-row .logo-plate {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  padding: 6px;
+  border-radius: 12px;
+}
+
+.app-shell.rail-collapsed .side-brand img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.app-shell.rail-collapsed .side-brand .route,
+.app-shell.rail-collapsed .nav-group-toggle,
+.app-shell.rail-collapsed .who-rail,
+.app-shell.rail-collapsed .nav-item-full {
+  display: none;
+}
+
+.app-shell.rail-collapsed .nav-item-short {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.app-shell.rail-collapsed .nav-groups {
+  gap: 10px;
+}
+
+.app-shell.rail-collapsed .nav-group {
+  gap: 4px;
+}
+
+.app-shell.rail-collapsed .nav-group button {
+  padding: 10px 0;
+  text-align: center;
+  justify-content: center;
+}
+
+.app-shell.rail-collapsed .side-foot {
+  flex-direction: column;
+  align-items: center;
+}
+
+.app-shell.rail-collapsed .rail-collapse-btn {
+  margin-top: 0;
 }
 
 .side-brand img {
@@ -1638,6 +1726,10 @@ button.danger:hover {
 @media (max-width: 960px) {
   .app-shell {
     grid-template-columns: 1fr;
+  }
+
+  .rail-collapse-btn {
+    display: none;
   }
 
   .mobile-topbar {
