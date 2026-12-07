@@ -612,20 +612,43 @@ button.icon-btn:hover svg {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
   gap: 12px;
   margin-bottom: 16px;
 }
 
+.kpi-grid {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
 .metric {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
   overflow: hidden;
   padding: 16px 18px;
   border-radius: var(--radius);
   border: var(--card-border);
   background: var(--card-bg);
+  color: var(--ink);
+  text-align: left;
+  white-space: normal;
   box-shadow: var(--shadow-card);
   animation: rise 500ms var(--ease) both;
+}
+
+button.metric {
+  font: inherit;
+  letter-spacing: normal;
+  line-height: inherit;
+  min-height: 0;
+  box-shadow: var(--shadow-card);
 }
 
 .metric.clickable {
@@ -636,32 +659,40 @@ button.icon-btn:hover svg {
 .metric.clickable:hover,
 .metric.clickable:focus-visible {
   border-color: rgba(0, 165, 232, 0.4);
+  filter: none;
+  transform: none;
   box-shadow: var(--shadow-soft);
   outline: none;
 }
 
 .metric .label {
   font-size: 0.72rem;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
   font-weight: 700;
-  margin-bottom: 8px;
+  margin: 0 0 8px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .metric .stat {
   font-family: var(--font-display);
-  font-size: clamp(1.8rem, 3vw, 2.35rem);
+  font-size: clamp(1.55rem, 2.4vw, 2.1rem);
   color: var(--ink);
   font-weight: 800;
   letter-spacing: -0.03em;
-  line-height: 1;
+  line-height: 1.1;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .metric .hint {
   margin-top: 8px;
   font-size: 0.72rem;
+  font-weight: 500;
   color: var(--muted);
+  line-height: 1.35;
 }
 
 .metric .stat.bad { color: var(--err); }
@@ -979,7 +1010,10 @@ tr.fail td { background: rgba(180, 35, 24, 0.06); }
 }
 
 .page-toolbar .tagline {
-  margin-bottom: 0;
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.45;
 }
 
 .toolbar-actions,
@@ -988,6 +1022,11 @@ tr.fail td { background: rgba(180, 35, 24, 0.06); }
   display: flex;
   align-items: center;
   gap: 8px;
+  flex: 0 0 auto;
+}
+
+.toolbar-actions .freshness {
+  white-space: nowrap;
 }
 
 .section-toolbar {
@@ -1567,15 +1606,19 @@ button.danger:hover {
     align-items: stretch;
   }
   .report-row button { width: 100%; }
-  .grid {
+  .grid,
+  .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
   .metric {
-    padding: 14px 14px;
+    padding: 14px;
   }
   .metric .stat {
-    font-size: clamp(1.45rem, 7vw, 1.9rem);
+    font-size: clamp(1.35rem, 6.5vw, 1.75rem);
+  }
+  button.metric {
+    min-height: 0;
   }
   h1 { font-size: clamp(1.8rem, 8vw, 2.4rem); }
   button {
