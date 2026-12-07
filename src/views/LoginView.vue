@@ -78,7 +78,7 @@ async function sendResetEmail() {
       showToken
         ? `${body.message}\n\nLocal email code: ${body.resetToken}`
         : body.message,
-      { title: 'Email reset' }
+      { title: 'Check your email' }
     )
     forgotStep.value = 'code'
   } catch (error) {
@@ -129,11 +129,16 @@ async function applyReset() {
         <div class="logo-plate">
           <img src="/logo.png" alt="GoLyt — Go light. Explore more." />
         </div>
-        <div class="corridor">Kilimanjaro → Zanzibar</div>
-        <p>
-          The operations console for luggage custody across the corridor —
-          exceptions, manifests, payments, and handoffs in one place.
+        <p class="brand-mark">GoLyt</p>
+        <h1>Command the corridor.</h1>
+        <p class="hero-lede">
+          Live custody from Kilimanjaro to Zanzibar — exceptions, manifests, cash, and handoffs in one ops console.
         </p>
+        <div class="corridor-track" aria-hidden="true">
+          <span>KIA</span>
+          <span class="corridor-line"></span>
+          <span>ZNZ</span>
+        </div>
       </div>
     </div>
 

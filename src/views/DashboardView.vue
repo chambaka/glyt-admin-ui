@@ -190,7 +190,10 @@ onBeforeUnmount(() => {
 
       <section class="panel pipeline-panel">
         <div class="panel-head-row">
-          <h3>Custody pipeline</h3>
+          <div>
+            <p class="section-kicker">Live custody</p>
+            <h3>Custody pipeline</h3>
+          </div>
           <small class="muted">Active {{ data.activeCustody }} · Delivered excluded {{ data.deliveredExcluded }}</small>
         </div>
         <div class="pipeline">
@@ -208,6 +211,7 @@ onBeforeUnmount(() => {
       </section>
 
       <section class="panel">
+        <p class="section-kicker">Accountability</p>
         <h3>Department performance</h3>
         <div class="dept-grid">
           <button

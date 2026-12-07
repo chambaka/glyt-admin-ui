@@ -350,10 +350,16 @@ onBeforeUnmount(() => {
     </aside>
 
     <main class="canvas" :key="session.page">
-      <div class="canvas-top command-toolbar">
-        <div>
-          <div class="eyebrow">Command Centre</div>
+      <header class="canvas-masthead">
+        <div class="masthead-copy">
+          <div class="eyebrow">GoLyt · Command Centre</div>
           <h1>{{ pageTitle }}</h1>
+          <div class="corridor-ribbon" aria-label="Active corridor KIA to Zanzibar">
+            <span class="node">KIA</span>
+            <span class="track" aria-hidden="true"></span>
+            <span class="node accent">ZNZ</span>
+            <span class="ribbon-meta">Hotel delivery corridor</span>
+          </div>
         </div>
         <div class="global-filters">
           <label>
@@ -394,7 +400,7 @@ onBeforeUnmount(() => {
             />
           </label>
         </div>
-      </div>
+      </header>
 
       <div v-if="showSearch && searchHits.length" class="search-popover" role="listbox">
         <button
