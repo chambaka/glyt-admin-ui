@@ -59,7 +59,7 @@ const isAdmin = computed(() => session.user?.role === 'ADMIN')
 const RAIL_COLLAPSED_KEY = 'golyt-admin-rail-collapsed'
 const navOpen = ref(false)
 const mobileNav = ref(false)
-const railCollapsed = ref(false)
+const railCollapsed = ref(true)
 const collapsedGroups = ref({})
 const searchHits = ref([])
 const searchBusy = ref(false)
@@ -239,9 +239,10 @@ watch(mobileNav, (isMobile) => {
 
 onMounted(() => {
   try {
-    railCollapsed.value = localStorage.getItem(RAIL_COLLAPSED_KEY) === '1'
+    const saved = localStorage.getItem(RAIL_COLLAPSED_KEY)
+    railCollapsed.value = saved === null ? true : saved === '1'
   } catch {
-    railCollapsed.value = false
+    railCollapsed.value = true
   }
   mobileMq = window.matchMedia('(max-width: 960px)')
   onMobileMqChange = () => {
