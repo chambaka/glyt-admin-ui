@@ -792,43 +792,15 @@ button.icon-btn:hover svg {
   overflow: visible;
   padding: 14px 16px;
   border-radius: var(--radius);
-  border: var(--card-border);
-  background:
-    linear-gradient(155deg, rgba(230, 240, 248, 0.98), rgba(200, 218, 232, 0.9));
-  color: var(--ink);
-  text-align: left;
-  white-space: normal;
-  box-shadow: var(--shadow-card);
-  animation: rise 500ms var(--ease) both;
-}
-
-/* Home Command Centre KPI tiles — match side menu navy */
-.kpi-grid .metric {
+  border: 1px solid rgba(232, 244, 251, 0.12);
   background:
     linear-gradient(180deg, rgba(0, 165, 232, 0.14), transparent 28%),
     linear-gradient(165deg, #08345c 0%, var(--navy) 42%, var(--navy-deep) 100%);
-  border-color: rgba(232, 244, 251, 0.12);
   color: #e8f4fb;
+  text-align: left;
+  white-space: normal;
   box-shadow: 0 12px 28px rgba(5, 36, 69, 0.22);
-}
-
-.kpi-grid .metric .label,
-.kpi-grid .metric .hint {
-  color: rgba(232, 244, 251, 0.72);
-}
-
-.kpi-grid .metric .stat {
-  color: #ffffff;
-}
-
-.kpi-grid .metric .stat.bad {
-  color: #ffb4a8;
-}
-
-.kpi-grid .metric.clickable:hover,
-.kpi-grid .metric.clickable:focus-visible {
-  border-color: rgba(0, 165, 232, 0.55);
-  box-shadow: 0 14px 32px rgba(5, 36, 69, 0.32);
+  animation: rise 500ms var(--ease) both;
 }
 
 .metric::after {
@@ -840,7 +812,7 @@ button.metric {
   letter-spacing: normal;
   line-height: inherit;
   min-height: 0;
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 12px 28px rgba(5, 36, 69, 0.22);
 }
 
 .metric.clickable {
@@ -853,10 +825,10 @@ button.metric {
 
 .metric.clickable:hover,
 .metric.clickable:focus-visible {
-  border-color: rgba(0, 165, 232, 0.42);
+  border-color: rgba(0, 165, 232, 0.55);
   filter: none;
   transform: translateY(-2px);
-  box-shadow: var(--shadow-soft);
+  box-shadow: 0 14px 32px rgba(5, 36, 69, 0.32);
   outline: none;
 }
 
@@ -873,7 +845,7 @@ button.metric {
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: rgba(232, 244, 251, 0.72);
   font-weight: 700;
   margin: 0;
   line-height: 1.35;
@@ -885,7 +857,7 @@ button.metric {
 .metric .stat {
   font-family: var(--font-display);
   font-size: clamp(1.05rem, 1.6vw, 1.35rem);
-  color: var(--ink);
+  color: #ffffff;
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.15;
@@ -903,11 +875,17 @@ button.metric {
   margin-top: 8px;
   font-size: 0.72rem;
   font-weight: 500;
-  color: var(--muted);
+  color: rgba(232, 244, 251, 0.72);
   line-height: 1.35;
 }
 
-.metric .stat.bad { color: var(--err); }
+.metric .stat.bad { color: #ffb4a8; }
+
+.metric .stat-tip {
+  border-color: rgba(232, 244, 251, 0.35);
+  background: rgba(232, 244, 251, 0.12);
+  color: #e8f4fb;
+}
 
 .grid > .card {
   padding: 16px 18px;
@@ -2162,11 +2140,12 @@ button.ghost.danger:hover {
   text-align: left;
   padding: 12px;
   border-radius: var(--radius-sm);
-  border: var(--card-border);
+  border: 1px solid rgba(232, 244, 251, 0.12);
   background:
-    linear-gradient(165deg, rgba(228, 238, 246, 0.98), rgba(200, 218, 232, 0.9));
-  color: var(--ink);
-  box-shadow: var(--shadow-card);
+    linear-gradient(180deg, rgba(0, 165, 232, 0.14), transparent 28%),
+    linear-gradient(165deg, #08345c 0%, var(--navy) 42%, var(--navy-deep) 100%);
+  color: #e8f4fb;
+  box-shadow: 0 12px 28px rgba(5, 36, 69, 0.22);
   overflow: visible;
   transition:
     border-color 160ms var(--ease),
@@ -2182,10 +2161,10 @@ button.ghost.danger:hover {
 }
 
 .pipeline-stage:hover {
-  border-color: rgba(0, 165, 232, 0.42);
+  border-color: rgba(0, 165, 232, 0.55);
   filter: none;
   transform: translateY(-2px);
-  box-shadow: var(--shadow-soft);
+  box-shadow: 0 14px 32px rgba(5, 36, 69, 0.32);
 }
 
 .pipeline-stage strong {
@@ -2193,6 +2172,13 @@ button.ghost.danger:hover {
   font-size: clamp(1rem, 1.4vw, 1.25rem);
   font-weight: 800;
   letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.pipeline-stage .stat-tip {
+  border-color: rgba(232, 244, 251, 0.35);
+  background: rgba(232, 244, 251, 0.12);
+  color: #e8f4fb;
 }
 
 /* Stat info tooltip */
@@ -2254,7 +2240,7 @@ button.ghost.danger:hover {
 
 .pipeline-stage span {
   font-size: 0.78rem;
-  color: var(--muted);
+  color: rgba(232, 244, 251, 0.72);
   line-height: 1.3;
 }
 
@@ -2276,11 +2262,12 @@ button.ghost.danger:hover {
   text-align: left;
   padding: 14px 16px;
   border-radius: var(--radius);
-  border: var(--card-border);
+  border: 1px solid rgba(232, 244, 251, 0.12);
   background:
-    linear-gradient(160deg, rgba(228, 238, 246, 0.98), rgba(200, 218, 232, 0.9));
-  color: var(--ink);
-  box-shadow: var(--shadow-card);
+    linear-gradient(180deg, rgba(0, 165, 232, 0.14), transparent 28%),
+    linear-gradient(165deg, #08345c 0%, var(--navy) 42%, var(--navy-deep) 100%);
+  color: #e8f4fb;
+  box-shadow: 0 12px 28px rgba(5, 36, 69, 0.22);
   white-space: normal;
   overflow: visible;
   transition:
@@ -2301,7 +2288,7 @@ button.ghost.danger:hover {
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: rgba(232, 244, 251, 0.72);
   font-weight: 700;
   margin: 0 0 4px;
   line-height: 1.3;
@@ -2313,7 +2300,7 @@ button.ghost.danger:hover {
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.15;
-  color: var(--ink);
+  color: #ffffff;
   overflow-wrap: anywhere;
 }
 
@@ -2321,15 +2308,21 @@ button.ghost.danger:hover {
   margin: 0;
   font-size: 0.78rem;
   font-weight: 500;
-  color: var(--muted);
+  color: rgba(232, 244, 251, 0.72);
   line-height: 1.35;
 }
 
+.dept-card .stat-tip {
+  border-color: rgba(232, 244, 251, 0.35);
+  background: rgba(232, 244, 251, 0.12);
+  color: #e8f4fb;
+}
+
 .dept-card:hover {
-  border-color: rgba(0, 165, 232, 0.4);
+  border-color: rgba(0, 165, 232, 0.55);
   filter: none;
   transform: translateY(-2px);
-  box-shadow: var(--shadow-soft);
+  box-shadow: 0 14px 32px rgba(5, 36, 69, 0.32);
 }
 
 .split-panels {

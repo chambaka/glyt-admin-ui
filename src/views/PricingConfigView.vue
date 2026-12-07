@@ -212,23 +212,27 @@ onMounted(load)
   margin-bottom: 1rem;
 }
 .price-summary article {
-  border: 1px solid rgba(0, 32, 80, 0.1);
+  border: 1px solid rgba(232, 244, 251, 0.12);
   border-radius: 10px;
   padding: 0.75rem 1rem;
-  background: #f5fafc;
+  background:
+    linear-gradient(180deg, rgba(0, 165, 232, 0.14), transparent 28%),
+    linear-gradient(165deg, #08345c 0%, #052445 42%, #021525 100%);
+  box-shadow: 0 12px 28px rgba(5, 36, 69, 0.22);
+  color: #e8f4fb;
 }
 .price-summary h3 {
   margin: 0 0 0.35rem;
   font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #5a7188;
+  color: rgba(232, 244, 251, 0.72);
 }
 .price {
   margin: 0;
   font-size: 1.4rem;
   font-weight: 700;
-  color: #002050;
+  color: #ffffff;
 }
 .grid-form {
   display: grid;
