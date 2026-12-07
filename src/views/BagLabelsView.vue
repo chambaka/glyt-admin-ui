@@ -254,7 +254,7 @@ onMounted(load)
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  align-items: end;
+  align-items: flex-end;
 }
 .allocate-row label,
 .filter {
@@ -263,10 +263,20 @@ onMounted(load)
   gap: 0.35rem;
   font-size: 0.85rem;
   font-weight: 600;
+  margin: 0;
 }
 .allocate-row input,
 .filter select {
   min-width: 8rem;
+  margin: 0;
+  height: 44px;
+  box-sizing: border-box;
+}
+.allocate-row > button {
+  margin: 0;
+  height: 44px;
+  min-height: 44px;
+  align-self: flex-end;
 }
 .mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
