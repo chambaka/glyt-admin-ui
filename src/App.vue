@@ -56,11 +56,10 @@ const canSeeCx = computed(() =>
   ['ADMIN', 'CX_OFFICER', 'READONLY'].includes(session.user?.role)
 )
 const isAdmin = computed(() => session.user?.role === 'ADMIN')
-const RAIL_COLLAPSED_KEY = 'golyt-admin-rail-collapsed'
 const navOpen = ref(false)
 const mobileNav = ref(false)
-const railCollapsed = ref(true)
-const collapsedGroups = ref({})
+/** Group ids that are expanded; empty = all sections collapsed by default. */
+const expandedGroups = ref({})
 const searchHits = ref([])
 const searchBusy = ref(false)
 const showSearch = ref(false)
@@ -132,11 +131,25 @@ const navGroups = computed(() => [
   }
 ])
 
+function groupIdForPage(page) {
+  for (const group of navGroups.value) {
+    if (group.items.some((item) => item.page === page)) return group.id
+  }
+  return null
+}
+
+function expandGroupForPage(page) {
+  const id = groupIdForPage(page)
+  if (!id) return
+  expandedGroups.value = { ...expandedGroups.value, [id]: true }
+}
+
 function go(page, opts = {}) {
   session.page = page
   if (opts.bagStatus) bagStatusFilter.value = opts.bagStatus
   else if (page !== 'bags') bagStatusFilter.value = ''
   if (opts.cxTab) session.cxTab = opts.cxTab
+  expandGroupForPage(page)
   navOpen.value = false
   showSearch.value = false
 }
@@ -149,21 +162,14 @@ function closeNav() {
   navOpen.value = false
 }
 
-function toggleGroup(id) {
-  if (railCollapsed.value) return
-  collapsedGroups.value = {
-    ...collapsedGroups.value,
-    [id]: !collapsedGroups.value[id]
-  }
+function isGroupExpanded(id) {
+  return !!expandedGroups.value[id]
 }
 
-function toggleRailCollapsed() {
-  if (mobileNav.value) return
-  railCollapsed.value = !railCollapsed.value
-  try {
-    localStorage.setItem(RAIL_COLLAPSED_KEY, railCollapsed.value ? '1' : '0')
-  } catch {
-    /* ignore quota / private mode */
+function toggleGroup(id) {
+  expandedGroups.value = {
+    ...expandedGroups.value,
+    [id]: !expandedGroups.value[id]
   }
 }
 
@@ -238,12 +244,6 @@ watch(mobileNav, (isMobile) => {
 })
 
 onMounted(() => {
-  try {
-    const saved = localStorage.getItem(RAIL_COLLAPSED_KEY)
-    railCollapsed.value = saved === null ? true : saved === '1'
-  } catch {
-    railCollapsed.value = true
-  }
   mobileMq = window.matchMedia('(max-width: 960px)')
   onMobileMqChange = () => {
     mobileNav.value = mobileMq.matches
@@ -273,15 +273,7 @@ onBeforeUnmount(() => {
     <PasswordView v-else />
   </div>
 
-  <div
-    v-else
-    class="app-shell"
-    :class="{
-      'nav-open': navOpen,
-      'has-bottom-nav': mobileNav,
-      'rail-collapsed': railCollapsed && !mobileNav
-    }"
-  >
+  <div v-else class="app-shell" :class="{ 'nav-open': navOpen, 'has-bottom-nav': mobileNav }">
     <header class="mobile-topbar">
       <button
         class="ghost icon-btn menu-toggle"
@@ -329,23 +321,8 @@ onBeforeUnmount(() => {
 
     <aside id="side-rail" class="side-rail" :aria-hidden="railHidden">
       <div class="side-brand">
-        <div class="side-brand-row">
-          <div class="logo-plate">
-            <img src="/logo.png" alt="GoLyt — Go light. Explore more." />
-          </div>
-          <button
-            class="ghost icon-btn rail-collapse-btn"
-            type="button"
-            :title="railCollapsed ? 'Expand menu' : 'Collapse menu'"
-            :aria-label="railCollapsed ? 'Expand side menu' : 'Collapse side menu'"
-            :aria-pressed="railCollapsed"
-            @click="toggleRailCollapsed"
-          >
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline v-if="railCollapsed" points="9 18 15 12 9 6" />
-              <polyline v-else points="15 18 9 12 15 6" />
-            </svg>
-          </button>
+        <div class="logo-plate">
+          <img src="/logo.png" alt="GoLyt — Go light. Explore more." />
         </div>
         <div class="route">Operations Lead · KIA → Zanzibar</div>
       </div>
@@ -355,24 +332,20 @@ onBeforeUnmount(() => {
           <button
             type="button"
             class="nav-group-toggle"
-            :aria-expanded="railCollapsed || !collapsedGroups[group.id]"
+            :aria-expanded="isGroupExpanded(group.id)"
             @click="toggleGroup(group.id)"
           >
             <span class="nav-group-label">{{ group.label }}</span>
-            <span class="nav-caret" aria-hidden="true">{{ collapsedGroups[group.id] ? '+' : '–' }}</span>
+            <span class="nav-caret" aria-hidden="true">{{ isGroupExpanded(group.id) ? '−' : '+' }}</span>
           </button>
-          <div v-show="railCollapsed || !collapsedGroups[group.id]" class="nav-group">
+          <div v-show="isGroupExpanded(group.id)" class="nav-group">
             <button
               v-for="item in group.items"
               :key="group.id + '-' + item.page + '-' + item.label"
               type="button"
               :class="{ on: session.page === item.page }"
-              :title="item.label"
               @click="go(item.page)"
-            >
-              <span class="nav-item-full">{{ item.label }}</span>
-              <span class="nav-item-short" aria-hidden="true">{{ item.label.charAt(0) }}</span>
-            </button>
+            >{{ item.label }}</button>
           </div>
         </div>
       </div>
