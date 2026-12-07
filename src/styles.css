@@ -39,7 +39,7 @@
   --shadow-btn-hover: 0 14px 28px rgba(11, 127, 176, 0.34);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --space: 8px;
-  --tile-text: #ff9f1c;
+  --tile-text: #ffc14d;
   --accent-hairline: linear-gradient(90deg, rgba(26, 158, 214, 0.85), rgba(5, 36, 69, 0.12) 55%, transparent);
 }
 
@@ -918,6 +918,35 @@ button.metric {
 }
 
 .grid .stat.bad { color: var(--err); }
+
+/* Navy tiles live inside .grid — beat .grid .label/.stat dark colors */
+.grid .metric,
+.grid .metric .label,
+.grid .metric .stat,
+.grid .metric .hint,
+.grid .metric .stat.bad,
+.grid .metric .stat-tip,
+button.metric,
+button.metric .label,
+button.metric .stat,
+button.metric .hint,
+button.metric .stat.bad,
+button.metric .stat-tip {
+  color: var(--tile-text);
+}
+
+.grid .metric .stat,
+button.metric .stat {
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.grid .metric .stat.money,
+button.metric .stat.money {
+  font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+}
 
 .corridor-strip {
   display: grid;
@@ -2184,9 +2213,11 @@ button.pipeline-stage {
 
 .pipeline-stage strong {
   font-family: var(--font-display);
-  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
   font-weight: 800;
   letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--tile-text);
 }
 
 .pipeline-stage .stat-tip {
@@ -2319,11 +2350,12 @@ button.dept-card {
 
 .dept-card .stat {
   font-family: var(--font-display);
-  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.15;
   overflow-wrap: anywhere;
+  color: var(--tile-text);
 }
 
 .dept-card .hint {

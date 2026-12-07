@@ -219,20 +219,20 @@ onMounted(load)
     linear-gradient(180deg, rgba(0, 165, 232, 0.14), transparent 28%),
     linear-gradient(165deg, #08345c 0%, #052445 42%, #021525 100%);
   box-shadow: 0 12px 28px rgba(5, 36, 69, 0.22);
-  color: #ff9f1c;
+  color: #ffc14d;
 }
 .price-summary h3 {
   margin: 0 0 0.35rem;
   font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #ff9f1c;
+  color: #ffc14d;
 }
 .price {
   margin: 0;
   font-size: 1.4rem;
   font-weight: 700;
-  color: #ff9f1c;
+  color: #ffc14d;
 }
 .grid-form {
   display: grid;
