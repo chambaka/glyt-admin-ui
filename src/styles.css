@@ -15,7 +15,7 @@
   --sea: #1284b0;
   --foam: #d5e4ef;
   --mist: #c8dae8;
-  --bg: #bfd0e0;
+  --bg: #ffffff;
   --sand: #b4c7d8;
   --line: #a8bfd2;
   --line-strong: rgba(5, 36, 69, 0.18);
@@ -54,12 +54,7 @@ body {
   font-family: var(--font-ui);
   font-weight: 500;
   color: var(--text);
-  background:
-    radial-gradient(900px 520px at 10% -10%, rgba(26, 158, 214, 0.22), transparent 58%),
-    radial-gradient(760px 460px at 98% 0%, rgba(5, 36, 69, 0.28), transparent 54%),
-    radial-gradient(640px 420px at 78% 110%, rgba(11, 127, 176, 0.18), transparent 55%),
-    linear-gradient(168deg, #c5d8e8 0%, #b4c9dc 42%, #9fb8cf 100%);
-  background-attachment: fixed;
+  background: #ffffff;
   -webkit-tap-highlight-color: transparent;
   text-size-adjust: 100%;
   padding:
@@ -67,19 +62,6 @@ body {
     env(safe-area-inset-right, 0)
     env(safe-area-inset-bottom, 0)
     env(safe-area-inset-left, 0);
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.35;
-  background:
-    radial-gradient(circle at 18% 22%, rgba(214, 228, 239, 0.35), transparent 18%),
-    radial-gradient(circle at 82% 18%, rgba(26, 158, 214, 0.1), transparent 16%),
-    linear-gradient(115deg, transparent 0 46%, rgba(5, 36, 69, 0.05) 46% 47%, transparent 47%);
 }
 
 #app {
@@ -820,16 +802,37 @@ button.icon-btn:hover svg {
   animation: rise 500ms var(--ease) both;
 }
 
+/* Home Command Centre KPI tiles — match side menu navy */
+.kpi-grid .metric {
+  background:
+    linear-gradient(180deg, rgba(0, 165, 232, 0.14), transparent 28%),
+    linear-gradient(165deg, #08345c 0%, var(--navy) 42%, var(--navy-deep) 100%);
+  border-color: rgba(232, 244, 251, 0.12);
+  color: #e8f4fb;
+  box-shadow: 0 12px 28px rgba(5, 36, 69, 0.22);
+}
+
+.kpi-grid .metric .label,
+.kpi-grid .metric .hint {
+  color: rgba(232, 244, 251, 0.72);
+}
+
+.kpi-grid .metric .stat {
+  color: #ffffff;
+}
+
+.kpi-grid .metric .stat.bad {
+  color: #ffb4a8;
+}
+
+.kpi-grid .metric.clickable:hover,
+.kpi-grid .metric.clickable:focus-visible {
+  border-color: rgba(0, 165, 232, 0.55);
+  box-shadow: 0 14px 32px rgba(5, 36, 69, 0.32);
+}
+
 .metric::after {
-  content: "";
-  position: absolute;
-  right: -18%;
-  top: -35%;
-  width: 46%;
-  height: 80%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(0, 165, 232, 0.12), transparent 68%);
-  pointer-events: none;
+  content: none;
 }
 
 button.metric {
