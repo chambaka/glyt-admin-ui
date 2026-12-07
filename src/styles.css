@@ -845,7 +845,7 @@ button.metric {
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(232, 244, 251, 0.72);
+  color: #ffffff;
   font-weight: 700;
   margin: 0;
   line-height: 1.35;
@@ -875,16 +875,16 @@ button.metric {
   margin-top: 8px;
   font-size: 0.72rem;
   font-weight: 500;
-  color: rgba(232, 244, 251, 0.72);
+  color: #ffffff;
   line-height: 1.35;
 }
 
-.metric .stat.bad { color: #ffb4a8; }
+.metric .stat.bad { color: #ffffff; }
 
 .metric .stat-tip {
-  border-color: rgba(232, 244, 251, 0.35);
-  background: rgba(232, 244, 251, 0.12);
-  color: #e8f4fb;
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
 }
 
 .grid > .card {
@@ -2167,18 +2167,23 @@ button.ghost.danger:hover {
   box-shadow: 0 14px 32px rgba(5, 36, 69, 0.32);
 }
 
+.pipeline-stage,
+.pipeline-stage strong,
+.pipeline-stage span {
+  color: #ffffff;
+}
+
 .pipeline-stage strong {
   font-family: var(--font-display);
   font-size: clamp(1rem, 1.4vw, 1.25rem);
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: #ffffff;
 }
 
 .pipeline-stage .stat-tip {
-  border-color: rgba(232, 244, 251, 0.35);
-  background: rgba(232, 244, 251, 0.12);
-  color: #e8f4fb;
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
 }
 
 /* Stat info tooltip */
@@ -2240,7 +2245,6 @@ button.ghost.danger:hover {
 
 .pipeline-stage span {
   font-size: 0.78rem;
-  color: rgba(232, 244, 251, 0.72);
   line-height: 1.3;
 }
 
@@ -2284,11 +2288,17 @@ button.ghost.danger:hover {
   width: 100%;
 }
 
+.dept-card,
+.dept-card .label,
+.dept-card .stat,
+.dept-card .hint {
+  color: #ffffff;
+}
+
 .dept-card .label {
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(232, 244, 251, 0.72);
   font-weight: 700;
   margin: 0 0 4px;
   line-height: 1.3;
@@ -2300,7 +2310,6 @@ button.ghost.danger:hover {
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.15;
-  color: #ffffff;
   overflow-wrap: anywhere;
 }
 
@@ -2308,14 +2317,13 @@ button.ghost.danger:hover {
   margin: 0;
   font-size: 0.78rem;
   font-weight: 500;
-  color: rgba(232, 244, 251, 0.72);
   line-height: 1.35;
 }
 
 .dept-card .stat-tip {
-  border-color: rgba(232, 244, 251, 0.35);
-  background: rgba(232, 244, 251, 0.12);
-  color: #e8f4fb;
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
 }
 
 .dept-card:hover {
