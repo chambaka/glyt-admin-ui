@@ -16,6 +16,7 @@ import ReportsView from './views/ReportsView.vue'
 import UsersView from './views/UsersView.vue'
 import PartnersView from './views/PartnersView.vue'
 import BagsView from './views/BagsView.vue'
+import BagLabelsView from './views/BagLabelsView.vue'
 import CustomersView from './views/CustomersView.vue'
 import BookingsView from './views/BookingsView.vue'
 import ManifestsView from './views/ManifestsView.vue'
@@ -34,6 +35,7 @@ const titles = {
   workload: 'Workload & SLA',
   action: 'Action Centre',
   bags: 'Bags',
+  'bag-labels': 'Bag labels',
   customers: 'Customers',
   bookings: 'Bookings',
   manifests: 'Manifests',
@@ -93,6 +95,7 @@ const navGroups = computed(() => [
     label: 'Operations & Logistics',
     items: [
       { page: 'bags', label: 'Bags' },
+      ...(isAdmin.value ? [{ page: 'bag-labels', label: 'Bag labels' }] : []),
       { page: 'manifests', label: 'Manifests' },
       { page: 'shipments', label: 'Shipments' },
       { page: 'facilities', label: 'Facilities' },
@@ -423,6 +426,7 @@ onBeforeUnmount(() => {
       />
       <WorkloadView v-else-if="session.page === 'workload'" />
       <BagsView v-else-if="session.page === 'bags'" :initial-status="bagStatusFilter" />
+      <BagLabelsView v-else-if="session.page === 'bag-labels'" />
       <CustomersView v-else-if="session.page === 'customers'" />
       <BookingsView v-else-if="session.page === 'bookings'" />
       <ManifestsView v-else-if="session.page === 'manifests'" />
