@@ -10,7 +10,9 @@ export const session = reactive({
   refresh: sessionStorage.getItem('golytRefresh'),
   user: readUser(),
   page: 'home',
-  authMessage: ''
+  authMessage: '',
+  focusId: null,
+  cxTab: 'cases'
 })
 
 export function saveSession(body) {

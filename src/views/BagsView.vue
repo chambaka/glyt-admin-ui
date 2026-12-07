@@ -1,16 +1,24 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { api } from '../api'
 import { confirmDialog, notify } from '../dialog'
 
+const props = defineProps({
+  initialStatus: { type: String, default: '' }
+})
+
 const q = ref('')
+const status = ref(props.initialStatus || '')
 const rows = ref([])
 const selected = ref(null)
 
 async function search() {
   try {
-    const term = encodeURIComponent(q.value.trim())
-    rows.value = await api(`/api/v1/bags?q=${term}`)
+    const params = new URLSearchParams()
+    if (q.value.trim()) params.set('q', q.value.trim())
+    if (status.value) params.set('status', status.value)
+    const qs = params.toString()
+    rows.value = await api(`/api/v1/bags${qs ? `?${qs}` : ''}`)
     selected.value = null
   } catch (err) {
     await notify.error(err.message)
@@ -24,6 +32,16 @@ watch(q, () => {
     search()
   }, 280)
 })
+
+watch(
+  () => props.initialStatus,
+  (value) => {
+    status.value = value || ''
+    search()
+  }
+)
+
+onMounted(search)
 
 async function openBag(row) {
   try {
@@ -76,6 +94,18 @@ async function deleteBag(row, event) {
   <div class="card">
     <div class="filters">
       <input v-model="q" placeholder="Bag, name, phone, passport — type to search" />
+      <select v-model="status" @change="search">
+        <option value="">All custody stages</option>
+        <option value="RECEIVED_KIA">Received at KIA</option>
+        <option value="SEALED">Sealed / ready for airline</option>
+        <option value="HANDED_AIRLINE">With airline</option>
+        <option value="RECEIVED_ZNZ">Received in Zanzibar</option>
+        <option value="STORED">Zanzibar storage</option>
+        <option value="READY">Hotel delivery / handover</option>
+        <option value="IN_TRANSIT_HOTEL">En route to hotel</option>
+        <option value="DELIVERED_HOTEL">Delivered to hotel</option>
+        <option value="COLLECTED">Collected</option>
+      </select>
       <button
         class="ghost icon-btn"
         type="button"

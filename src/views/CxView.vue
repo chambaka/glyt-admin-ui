@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { api } from '../api'
 import { notify } from '../dialog'
 import { session } from '../session'
+import SupportView from './SupportView.vue'
 
 const queues = [
   { id: 'mine', label: 'Mine' },
@@ -11,6 +12,7 @@ const queues = [
   { id: 'critical', label: 'Critical' }
 ]
 
+const deskTab = ref(session.cxTab === 'inbox' ? 'inbox' : 'cases')
 const queue = ref('mine')
 const rows = ref([])
 const selected = ref(null)
@@ -185,19 +187,36 @@ function useHit(hit) {
 }
 
 watch(queue, loadQueue)
-onMounted(loadQueue)
+watch(deskTab, (tab) => {
+  session.cxTab = tab
+})
+onMounted(() => {
+  if (session.cxTab === 'inbox') deskTab.value = 'inbox'
+  loadQueue()
+})
 </script>
 
 <template>
   <div class="page-toolbar">
-    <p class="tagline">Customer experience queues, 360 search, and case work</p>
+    <p class="tagline">Customer experience queues, support inbox, and case work</p>
     <div class="toolbar-actions">
+      <div class="segmented">
+        <button type="button" :class="{ on: deskTab === 'cases' }" @click="deskTab = 'cases'">Cases</button>
+        <button type="button" :class="{ on: deskTab === 'inbox' }" @click="deskTab = 'inbox'">Support inbox</button>
+      </div>
       <button
-        v-if="canWrite"
+        v-if="canWrite && deskTab === 'cases'"
         type="button"
         @click="showCreate = !showCreate"
       >{{ showCreate ? 'Close form' : 'New case' }}</button>
-      <button class="ghost icon-btn" type="button" title="Refresh" aria-label="Refresh" @click="loadQueue">
+      <button
+        v-if="deskTab === 'cases'"
+        class="ghost icon-btn"
+        type="button"
+        title="Refresh"
+        aria-label="Refresh"
+        @click="loadQueue"
+      >
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 12a8 8 0 1 1-2.34-5.66" />
           <polyline points="20 4 20 9 15 9" />
@@ -206,6 +225,9 @@ onMounted(loadQueue)
     </div>
   </div>
 
+  <SupportView v-if="deskTab === 'inbox'" />
+
+  <template v-if="deskTab === 'cases'">
   <div class="card">
     <div class="filters">
       <label class="field grow">
@@ -409,6 +431,7 @@ onMounted(loadQueue)
       </form>
     </div>
   </div>
+  </template>
 </template>
 
 <style scoped>
