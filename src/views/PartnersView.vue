@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { api } from '../api'
+import { api, downloadFile } from '../api'
 import { confirmDialog, notify } from '../dialog'
 
 const rows = ref([])
@@ -9,6 +9,12 @@ const rateBusy = ref(false)
 const ratePartner = ref(null)
 const rateAmount = ref('75.65')
 const rateCurrency = ref('USD')
+
+const showLicenceDialog = ref(false)
+const licenceBusy = ref(false)
+const licencePartner = ref(null)
+const licenceMode = ref('review') // review | reject
+const rejectReason = ref('')
 
 const ratePreview = computed(() => {
   const major = Number(rateAmount.value)
@@ -22,10 +28,28 @@ const ratePreview = computed(() => {
 
 const rateValid = computed(() => ratePreview.value != null)
 
+const rejectValid = computed(() => rejectReason.value.trim().length >= 3)
+
 function money(minor, currency = 'USD') {
   if (minor == null || minor === '') return '—'
   const amount = Number(minor) / 100
   return `${currency} ${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+}
+
+function licenceLabel(row) {
+  return row.licenceStatus || 'NONE'
+}
+
+function canApprovePartner(row) {
+  return row.status === 'PENDING' || row.status === 'DISABLED'
+}
+
+function canReviewLicence(row) {
+  return row.status === 'APPROVED' && (row.licenceStatus === 'SUBMITTED' || row.licenceOnFile)
+}
+
+function waitingLicence(row) {
+  return row.status === 'APPROVED' && !canReviewLicence(row)
 }
 
 async function load() {
@@ -39,14 +63,14 @@ async function load() {
 async function approve(row) {
   const ok = await confirmDialog({
     title: 'Approve Business Partner',
-    message: `Approve ${row.legalName}? They can sign in to the partner portal and book at their assigned Business Partner rate (or the default from Configuration → Pricing).`,
+    message: `Approve ${row.legalName}? They can sign in and upload a business licence. Full portal access starts only after licence activation.`,
     confirmLabel: 'Approve',
     tone: 'warn'
   })
   if (!ok) return
   try {
     await api(`/api/v1/partners/${row.id}/approve`, { method: 'POST', body: '{}' })
-    await notify.success(`${row.legalName} approved.`)
+    await notify.success(`${row.legalName} approved for licence upload.`)
     await load()
   } catch (err) {
     await notify.error(err.message, { title: 'Could not approve' })
@@ -94,6 +118,88 @@ async function saveAssignRate() {
   }
 }
 
+function openLicenceReview(row) {
+  licencePartner.value = row
+  licenceMode.value = 'review'
+  rejectReason.value = ''
+  licenceBusy.value = false
+  showLicenceDialog.value = true
+}
+
+function closeLicenceDialog() {
+  if (licenceBusy.value) return
+  showLicenceDialog.value = false
+  licencePartner.value = null
+  licenceMode.value = 'review'
+  rejectReason.value = ''
+}
+
+async function downloadLicence() {
+  if (!licencePartner.value) return
+  try {
+    const name = licencePartner.value.licenceFileName || `partner-${licencePartner.value.id}-licence`
+    await downloadFile(
+      `/api/v1/partners/${licencePartner.value.id}/licence/file`,
+      name,
+      'Could not download licence'
+    )
+  } catch (err) {
+    await notify.error(err.message, { title: 'Download failed' })
+  }
+}
+
+async function approveLicence() {
+  if (!licencePartner.value) return
+  const ok = await confirmDialog({
+    title: 'Activate partner',
+    message: `Approve the business licence for ${licencePartner.value.legalName} and grant full portal access?`,
+    confirmLabel: 'Activate',
+    tone: 'warn'
+  })
+  if (!ok) return
+  licenceBusy.value = true
+  try {
+    await api(`/api/v1/partners/${licencePartner.value.id}/licence/approve`, {
+      method: 'POST',
+      body: '{}'
+    })
+    await notify.success(`${licencePartner.value.legalName} activated.`)
+    closeLicenceDialog()
+    await load()
+  } catch (err) {
+    await notify.error(err.message, { title: 'Could not activate' })
+  } finally {
+    licenceBusy.value = false
+  }
+}
+
+function startReject() {
+  licenceMode.value = 'reject'
+  rejectReason.value = ''
+}
+
+async function rejectLicence() {
+  if (!licencePartner.value || !rejectValid.value) {
+    await notify.warn('Enter a clear rejection reason (at least 3 characters).')
+    return
+  }
+  licenceBusy.value = true
+  try {
+    await api(`/api/v1/partners/${licencePartner.value.id}/licence/reject`, {
+      method: 'POST',
+      body: JSON.stringify({ reason: rejectReason.value.trim() })
+    })
+    await notify.success(`Licence rejected for ${licencePartner.value.legalName}.`)
+    showLicenceDialog.value = false
+    licencePartner.value = null
+    await load()
+  } catch (err) {
+    await notify.error(err.message, { title: 'Could not reject licence' })
+  } finally {
+    licenceBusy.value = false
+  }
+}
+
 async function disable(row) {
   const ok = await confirmDialog({
     title: 'Disable partner',
@@ -117,8 +223,9 @@ onMounted(load)
 <template>
   <div class="page-toolbar">
     <p class="tagline">
-      Business Partners and referral codes. Partner booking fees use each partner’s assigned rate
-      (see <strong>Assign rate</strong>) or the default under <strong>Configuration → Pricing</strong>.
+      Business Partners and referral codes. After partner approval they upload a business licence;
+      full portal access starts at <strong>ACTIVATED</strong>. Booking fees use each partner’s assigned rate
+      or the default under <strong>Configuration → Pricing</strong>.
     </p>
     <div class="toolbar-actions">
       <button
@@ -146,12 +253,13 @@ onMounted(load)
           <th>Referral</th>
           <th>Partner rate</th>
           <th>Status</th>
+          <th>Licence</th>
           <th>Actions</th>
         </tr>
       </thead>
       <tbody>
         <tr v-if="!rows.length">
-          <td colspan="7" class="muted">No partners yet.</td>
+          <td colspan="8" class="muted">No partners yet.</td>
         </tr>
         <tr v-for="row in rows" :key="row.id">
           <td>
@@ -164,13 +272,30 @@ onMounted(load)
           <td>{{ money(row.wholesaleRateMinor, row.currency || 'USD') }}</td>
           <td>{{ row.status }}</td>
           <td>
+            <div>{{ licenceLabel(row) }}</div>
+            <div
+              v-if="row.licenceStatus === 'REJECTED' && row.licenceRejectionReason"
+              class="muted tiny reject-snip"
+              :title="row.licenceRejectionReason"
+            >
+              {{ row.licenceRejectionReason }}
+            </div>
+            <div v-else-if="waitingLicence(row)" class="muted tiny">Awaiting upload</div>
+          </td>
+          <td>
             <div class="row-actions">
               <button
-                v-if="row.status !== 'APPROVED'"
+                v-if="canApprovePartner(row)"
                 class="ghost"
                 type="button"
                 @click="approve(row)"
               >Approve</button>
+              <button
+                v-if="canReviewLicence(row)"
+                class="ghost"
+                type="button"
+                @click="openLicenceReview(row)"
+              >Review licence</button>
               <button
                 class="ghost"
                 type="button"
@@ -270,6 +395,100 @@ onMounted(load)
       </form>
     </div>
   </div>
+
+  <div
+    v-if="showLicenceDialog"
+    class="modal-backdrop"
+    role="presentation"
+    @click.self="closeLicenceDialog"
+  >
+    <div
+      class="modal-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="licence-review-title"
+    >
+      <div class="modal-head">
+        <h3 id="licence-review-title">Review business licence</h3>
+        <button
+          class="ghost icon-btn"
+          type="button"
+          title="Close"
+          aria-label="Close"
+          :disabled="licenceBusy"
+          @click="closeLicenceDialog"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="detail-grid rate-partner-meta">
+          <div>
+            <span class="detail-label">Partner</span>
+            <strong>{{ licencePartner?.legalName }}</strong>
+          </div>
+          <div>
+            <span class="detail-label">Licence status</span>
+            <strong>{{ licencePartner?.licenceStatus || 'NONE' }}</strong>
+          </div>
+          <div>
+            <span class="detail-label">File</span>
+            <strong>{{ licencePartner?.licenceFileName || '—' }}</strong>
+          </div>
+          <div>
+            <span class="detail-label">Uploaded</span>
+            <strong>{{ licencePartner?.licenceUploadedAt || '—' }}</strong>
+          </div>
+        </div>
+
+        <template v-if="licenceMode === 'review'">
+          <p class="hint">
+            Download the file, then activate the partner or reject with a reason. Rejection keeps status APPROVED so they can re-upload.
+          </p>
+          <div class="modal-actions">
+            <button class="ghost" type="button" :disabled="licenceBusy" @click="closeLicenceDialog">
+              Cancel
+            </button>
+            <button class="ghost" type="button" :disabled="licenceBusy" @click="downloadLicence">
+              Download
+            </button>
+            <button class="ghost danger" type="button" :disabled="licenceBusy" @click="startReject">
+              Reject
+            </button>
+            <button type="button" :disabled="licenceBusy" @click="approveLicence">
+              {{ licenceBusy ? 'Saving…' : 'Approve licence' }}
+            </button>
+          </div>
+        </template>
+
+        <form v-else @submit.prevent="rejectLicence">
+          <label class="field">
+            <span>Rejection reason</span>
+            <textarea
+              v-model="rejectReason"
+              rows="4"
+              maxlength="1000"
+              required
+              :disabled="licenceBusy"
+              placeholder="Explain what must be fixed so the partner can re-upload."
+            />
+          </label>
+          <div class="modal-actions">
+            <button class="ghost" type="button" :disabled="licenceBusy" @click="licenceMode = 'review'">
+              Back
+            </button>
+            <button class="danger" type="submit" :disabled="licenceBusy || !rejectValid">
+              {{ licenceBusy ? 'Saving…' : 'Reject licence' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 </template>
 
 <style scoped>
@@ -280,7 +499,14 @@ onMounted(load)
 
 .partners-table :deep(th:last-child),
 .partners-table :deep(td:last-child) {
-  min-width: 260px;
+  min-width: 280px;
+}
+
+.reject-snip {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rate-partner-meta {
@@ -313,7 +539,7 @@ onMounted(load)
 }
 
 .hint {
-  margin: 0;
+  margin: 0 0 8px;
   color: var(--muted);
   font-size: 0.78rem;
   font-weight: 500;
