@@ -94,7 +94,7 @@ onMounted(load)
         aria-label="Refresh"
         @click="load"
       >
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 12a8 8 0 1 1-2.34-5.66" />
           <polyline points="20 4 20 9 15 9" />
         </svg>
@@ -102,7 +102,7 @@ onMounted(load)
     </div>
   </div>
 
-  <div class="card">
+  <div class="table-scroll partners-table">
     <table>
       <thead>
         <tr>
@@ -112,7 +112,7 @@ onMounted(load)
           <th>Referral</th>
           <th>Partner rate</th>
           <th>Status</th>
-          <th></th>
+          <th>Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -144,7 +144,7 @@ onMounted(load)
               >Assign rate</button>
               <button
                 v-if="row.status !== 'DISABLED'"
-                class="ghost danger-icon"
+                class="ghost danger"
                 type="button"
                 @click="disable(row)"
               >Disable</button>
@@ -155,3 +155,15 @@ onMounted(load)
     </table>
   </div>
 </template>
+
+<style scoped>
+.partners-table :deep(th:first-child),
+.partners-table :deep(td:first-child) {
+  min-width: 180px;
+}
+
+.partners-table :deep(th:last-child),
+.partners-table :deep(td:last-child) {
+  min-width: 260px;
+}
+</style>
