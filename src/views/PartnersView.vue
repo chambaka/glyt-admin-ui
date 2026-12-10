@@ -2,8 +2,10 @@
 import { computed, onMounted, ref } from 'vue'
 import { api, downloadFile } from '../api'
 import { confirmDialog, notify } from '../dialog'
+import { session } from '../session'
 
 const rows = ref([])
+const isAdmin = computed(() => session.user?.role === 'ADMIN')
 const showRateDialog = ref(false)
 const rateBusy = ref(false)
 const ratePartner = ref(null)
@@ -217,6 +219,25 @@ async function disable(row) {
   }
 }
 
+async function removePartner(row) {
+  if (!isAdmin.value) return
+  const ok = await confirmDialog({
+    title: 'Delete partner',
+    message: `Delete ${row.legalName} (${row.email})?`,
+    detail: 'Partners with bookings cannot be deleted — disable them instead.',
+    confirmLabel: 'Delete partner',
+    tone: 'danger'
+  })
+  if (!ok) return
+  try {
+    await api(`/api/v1/partners/${row.id}`, { method: 'DELETE' })
+    await notify.success(`${row.legalName} deleted.`)
+    await load()
+  } catch (err) {
+    await notify.error(err.message, { title: 'Cannot delete partner' })
+  }
+}
+
 onMounted(load)
 </script>
 
@@ -307,6 +328,21 @@ onMounted(load)
                 type="button"
                 @click="disable(row)"
               >Disable</button>
+              <button
+                v-if="isAdmin"
+                class="ghost icon-btn danger-icon"
+                type="button"
+                title="Delete partner"
+                aria-label="Delete partner"
+                @click="removePartner(row)"
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                  <line x1="10" y1="11" x2="10" y2="17" />
+                  <line x1="14" y1="11" x2="14" y2="17" />
+                </svg>
+              </button>
             </div>
           </td>
         </tr>
